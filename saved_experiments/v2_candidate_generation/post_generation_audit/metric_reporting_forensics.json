@@ -1,0 +1,17 @@
+{
+  "anomaly": "Agg Macro F1: 0.0000, LogLoss: 0.0000 printed during batch run",
+  "code_location": "src/ml/candidate_runner.py, Line 884",
+  "line_884_code": "print(f'    --> Agg Macro F1: {res[\"metrics\"].get(\"macro_f1\", 0.0):.4f}, LogLoss: {res[\"metrics\"].get(\"logloss\", 0.0):.4f}')",
+  "line_898_single_ticker_code": "print(f'    --> Metrics: {res[\"metrics\"]}')",
+  "root_cause": "evaluate_full_metrics_suite() returns a hierarchically nested dictionary: {'classification': {'macro_f1': ..., 'accuracy': ...}, 'probability': {'log_loss': ...}}. At Line 884 of candidate_runner.py, the batch loop attempted to retrieve .get('macro_f1', 0.0) and .get('logloss', 0.0) directly from the top level of res['metrics']. Because neither key existed at top-level, dict.get() defaulted to 0.0. In contrast, single-ticker mode at Line 898 printed the entire nested dictionary, displaying all true metrics.",
+  "actual_manifest_status": "All 51 candidate manifests contain the true, non-zero aggregate validation metrics.",
+  "actual_mean_metrics_across_51_candidates": {
+    "mean_accuracy": 0.3668,
+    "mean_balanced_accuracy": 0.3668,
+    "mean_macro_f1": 0.3319,
+    "mean_log_loss": 1.1179,
+    "mean_ece": 0.0744
+  },
+  "severity_classification": "REPORTING_DEFECT",
+  "impact_on_model_validity": "ZERO_IMPACT. Artifacts, serialized models, calibrators, manifests, and registry records are 100% correct."
+}

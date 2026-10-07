@@ -1,0 +1,21 @@
+requirement,specification_value,current_implementation_value,status,notes
+Target Horizon,H=10 NSE sessions,H=10 NSE sessions (src/ml/training/target.py:21),PASS,TargetConfig strictly enforces horizon == 10; non-10 raises ValueError.
+Target Hurdle Floor,theta_min = 1.00% (0.0100),theta_min = 0.0100 (src/ml/training/target.py:22),PASS,Dynamic ATR hurdle floor exactly matches 1.00%.
+Target Volatility Multiplier,alpha = 1.00,alpha = 1.0 (src/ml/training/target.py:23),PASS,ATR multiplier exactly 1.0.
+Feature Pipeline,canonical_v1 (57 features),"canonical_v1 (57 features, hash f0fa3983...)",PASS,Feature pipeline hash verified byte-for-byte; zero EXP-4 features.
+Sampling Strategy,NO SMOTE (Zero synthetic samples),NO SMOTE in V2 (src/ml/training/weighting.py),PASS,Legacy trainer.py SMOTE logic completely excluded from V2 pipeline.
+Class Weighting,"EXP-2-SQRT (Square-root inverse-frequency, train-fold only)",compute_sqrt_inverse_frequency_weights (weighting.py:59),PASS,Normalized sqrt inverse-frequency calculated strictly inside training folds.
+XGBoost Max Depth,max_depth = 4,max_depth = 4 in BASELINE_PARAMS & trainer_v2.py:109,PASS,Tree depth invariant matched.
+XGBoost Learning Rate,learning_rate = 0.05,learning_rate = 0.05 in BASELINE_PARAMS & trainer_v2.py:110,PASS,Shrinkage rate invariant matched.
+XGBoost n_estimators,n_estimators = 150,150 in BASELINE_PARAMS; 200 default in trainer_v2.py:108,DOCUMENTED_MISMATCH,trainer_v2.py default had 200 estimators. Trainer specification mandates 150 per frozen baseline.
+XGBoost Subsample & Colsample,"subsample=0.80, colsample_bytree=0.80",0.80 and 0.80 in BASELINE_PARAMS & trainer_v2.py,PASS,Row and column subsampling invariants matched.
+XGBoost Min Child Weight,min_child_weight = 8,min_child_weight = 8 in BASELINE_PARAMS & trainer_v2.py,PASS,Minimum Hessian weight invariant matched.
+XGBoost Regularization,"reg_lambda=5.0, reg_alpha=1.0, gamma=0.0","reg_lambda=5.0, reg_alpha=1.0, gamma=0.0 in BASELINE_PARAMS",PASS,L1/L2 regularization and gamma invariants matched.
+Calibration Method,EXP-3-TEMP (Multiclass Temperature Scaling),TemperatureScalingCalibrator (calibration.py:139),PASS,Logit-space temperature scaling with centered log-odds invariant.
+Calibration Window,60 valid NSE trading sessions,60 sessions in validation.py:68; 40 default in trainer_v2.py:159,DOCUMENTED_MISMATCH,validation.py has 60; trainer_v2.py default had 40. Trainer specification mandates 60 per freeze.
+Purge Window,10 valid NSE trading sessions,purge_sessions = 10 (validation.py:67),PASS,Purge duration equals H=10 target horizon.
+Validation Folds,4 expanding walk-forward folds,4 folds in diagnostics engines; 3 default in trainer_v2.py:157,DOCUMENTED_MISMATCH,Experimental diagnostics use 4 folds; trainer_v2.py default had 3. Trainer specification mandates 4 folds.
+Class Encoding & Ordering,"0=SELL, 1=HOLD, 2=BUY","0=SELL, 1=HOLD, 2=BUY (target.py:78-96)",PASS,"Discrete class ordering strictly uniform across target, calibrator, metrics, and inference."
+Ticker Architecture,51 Independent Per-Ticker Estimators,Independent per-ticker estimators across all pipelines,PASS,Zero cross-ticker model sharing or global pooling.
+Production Boundary,Zero mutation to saved_models/ and model_registry,Isolated candidate output paths (saved_models_v2_candidate/),PASS,Strict filesystem and database isolation maintained.
+Failure Behavior,"Fail closed on missing data, invalid labels, or degenerate folds","Explicit exceptions raised (target.py, validation.py)",PASS,Zero silent fallbacks or partial artifact outputs.

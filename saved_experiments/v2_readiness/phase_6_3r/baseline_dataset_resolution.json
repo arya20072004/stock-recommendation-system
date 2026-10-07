@@ -1,0 +1,44 @@
+{
+  "captured_at": "2026-10-07T07:14:18.410712+00:00",
+  "phase": "Phase 6.3R Step 0 Baseline",
+  "git_commit": "eae3c1bd5fa735cede2699a167a35bfec5bb095a",
+  "git_branch": "v2/ml-training",
+  "git_status": "M src/ml/training/experiments.py\n?? docs/v2/\n?? saved_evaluations/evaluation_report_MOCK_TEST_V2.json\n?? saved_experiments/\n?? scratch/audit_51_ticker_readiness.py\n?? scratch/audit_api.py\n?? scratch/audit_forensics_exp5.py\n?? scratch/audit_high_conf_buys.py\n?? scratch/audit_replay_metrics.py\n?? scratch/audit_sep15.py\n?? scratch/audit_sep25_full.py\n?? scratch/audit_sep25_results.json\n?? scratch/audit_settlement_immutability.py\n?? scratch/audit_temporal.py\n?? scratch/capture_phase_6_3r_baseline.py\n?? scratch/check_artifacts.py\n?? scratch/check_dates.py\n?? scratch/check_db.py\n?? scratch/check_details.py\n?? scratch/check_hist_keys.py\n?? scratch/check_horizon.py\n?? scratch/check_manifests.py\n?? scratch/check_pending.py\n?? scratch/check_recent.py\n?? scratch/check_temporal.py\n?? scratch/compare_wf_vs_replay.py\n?? scratch/dump_eval.py\n?? scratch/dump_records.py\n?? scratch/dump_schema.py\n?? scratch/final_audit.py\n?? scratch/generate_adjudication_artifacts.py\n?? scratch/generate_all_phase_6_3_artifacts.py\n?? scratch/generate_integrity_comparison.py\n?? scratch/generate_v2_freeze_artifacts.py\n?? scratch/inspect_changed_predictions.py\n?? scratch/inspect_dates_overlap.py\n?? scratch/inspect_training_dates.py\n?? scratch/out.json\n?? scratch/reconcile.py\n?? scratch/run_full_test_suite.py\n?? scratch/search_sep.py\n?? scratch/verify_production_state.py\n?? scripts/run_exp1a_diagnostic.py\n?? scripts/run_exp1b_diagnostic.py\n?? scripts/run_exp2_diagnostic.py\n?? scripts/run_exp3_diagnostic.py\n?? scripts/run_exp4_diagnostic.py\n?? scripts/run_exp5_diagnostic.py\n?? src/ml/training/diagnostics_exp1a.py\n?? src/ml/training/diagnostics_exp1b.py\n?? src/ml/training/diagnostics_exp2.py\n?? src/ml/training/diagnostics_exp3.py\n?? src/ml/training/diagnostics_exp4.py\n?? src/ml/training/diagnostics_exp5.py\n?? tests/test_training_v2/test_exp1a_diagnostic.py\n?? tests/test_training_v2/test_exp1b_diagnostic.py\n?? tests/test_training_v2/test_exp2_diagnostic.py\n?? tests/test_training_v2/test_exp3_diagnostic.py\n?? tests/test_training_v2/test_exp4_diagnostic.py\n?? tests/test_training_v2/test_exp5_diagnostic.py",
+  "production_state": {
+    "model_registry_total": 303,
+    "model_registry_active": 51,
+    "prediction_history_total": 1691,
+    "prediction_history_evaluated": 1083,
+    "prediction_history_pending": 604,
+    "saved_models_file_count": 759,
+    "saved_models_sha256": "ebcf0db3703ab7e28e4b35ac909dadd3e7a3334d6df3852c507fdb2bd87d730b",
+    "feature_pipeline_hash": "f0fa3983b0114cc63635a51f26ef954bd4f64b151ed81673aadadc857717d862",
+    "frozen_replay_sha256": "23cdfcfe6bb9aa36f5d54cd864d6ac9e71a1105ed0f35700e2e88ac9f40eedee"
+  },
+  "affected_tickers_baseline": {
+    "ETERNAL.NS": {
+      "active_version": "34153fbfa3c3",
+      "dataset_path": "C:\\Users\\aryab\\Coding\\stock_recommendations\\saved_features\\dataset_ETERNAL.NS_34153fbfa3c3.parquet",
+      "row_count": 311,
+      "labeled_row_count": 311,
+      "feature_count": 57,
+      "resolver_mechanism": "model_registry.find_one({'ticker': ticker, 'status': 'ACTIVE'})"
+    },
+    "JIOFIN.NS": {
+      "active_version": "9bf5c9ecc22f",
+      "dataset_path": "C:\\Users\\aryab\\Coding\\stock_recommendations\\saved_features\\dataset_JIOFIN.NS_9bf5c9ecc22f.parquet",
+      "row_count": 395,
+      "labeled_row_count": 395,
+      "feature_count": 57,
+      "resolver_mechanism": "model_registry.find_one({'ticker': ticker, 'status': 'ACTIVE'})"
+    },
+    "MAXHEALTH.NS": {
+      "active_version": "ce15b79a513d",
+      "dataset_path": "C:\\Users\\aryab\\Coding\\stock_recommendations\\saved_features\\dataset_MAXHEALTH.NS_ce15b79a513d.parquet",
+      "row_count": 395,
+      "labeled_row_count": 395,
+      "feature_count": 57,
+      "resolver_mechanism": "model_registry.find_one({'ticker': ticker, 'status': 'ACTIVE'})"
+    }
+  }
+}

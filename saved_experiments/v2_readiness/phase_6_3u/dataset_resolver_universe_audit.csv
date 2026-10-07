@@ -1,0 +1,3 @@
+ticker_group,resolver_path,dataset_version_source,universe_awareness,temporal_limitation
+Standard 48 Tickers,"model_registry.find_one({'ticker': ticker, 'status': 'ACTIVE'})",Active production model version in model_registry,STATIC: Resolves single active version; no historical or point-in-time awareness,Couples historical dataset selection to currently deployed production model version
+"Affected 3 Tickers (ETERNAL, JIOFIN, MAXHEALTH)",V2_CANDIDATE_DATASET_OVERRIDES[ticker],Explicit static dictionary in dataset_resolver.py,STATIC: Resolves full historical dataset version; no index membership filtering,Overrides active pointer but loads pre-index-inclusion observations (missing PCR)

@@ -1,0 +1,36 @@
+{
+  "audit_id": "AUDIT-POST-EXP5",
+  "parent_experiment": "EXP-5",
+  "description": "Post-EXP-5 Adjudication and Forensic Audit: Walk-Forward Validation vs Frozen Historical Replay Discrepancy",
+  "scope_tickers": [
+    "INFY.NS",
+    "TCS.NS",
+    "WIPRO.NS",
+    "HCLTECH.NS",
+    "TECHM.NS",
+    "NESTLEIND.NS",
+    "HINDUNILVR.NS"
+  ],
+  "additional_override_tickers": [
+    "NTPC.NS",
+    "POWERGRID.NS",
+    "BAJAJFINSV.NS",
+    "SBIN.NS"
+  ],
+  "total_scope_tickers": 11,
+  "frozen_replay_total_records": 1083,
+  "frozen_replay_scope_records": 227,
+  "audit_rules": {
+    "read_only": true,
+    "zero_model_training": true,
+    "zero_registry_mutation": true,
+    "zero_code_mutation": true,
+    "zero_replay_mutation": true
+  },
+  "reconstruction_targets": {
+    "baseline_condition": "EXP-5-BASE",
+    "challenger_condition": "EXP-5-OPT",
+    "walkforward_folds": 4,
+    "optuna_trials": 50
+  }
+}

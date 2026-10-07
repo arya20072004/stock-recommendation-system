@@ -1,0 +1,33 @@
+{
+  "contract_id": "CONTRACT-ELIGIBILITY-POLICY-V1",
+  "governing_phase": "PHASE-6.3P",
+  "governing_policy": "POLICY_A (PCR-Aligned Historical Truncation)",
+  "canonical_universe": {
+    "universe_id": "PROJECT_UNIVERSE_V1",
+    "membership_count": 51,
+    "membership_hash": "658624a4136b1ebc0a229e07b8a59455df0edb62984e02fb4d21779023730011",
+    "status": "FROZEN"
+  },
+  "feature_pipeline_hash": "f0fa3983b0114cc63635a51f26ef954bd4f64b151ed81673aadadc857717d862",
+  "feature_count": 57,
+  "eligibility_algorithm": {
+    "step_1": "Determine earliest date with complete OHLCV and technical indicator validity (T_equity_valid).",
+    "step_2": "Determine earliest date with genuine exchange F&O PCR observations (T_fno_valid = F&O_listing + 6 sessions).",
+    "step_3": "Compute eligible_training_start = max(T_equity_valid, T_fno_valid).",
+    "step_4": "Compute eligible_rows = count(sessions where date >= eligible_training_start).",
+    "step_5": "Enforce structural validation: require eligible_rows >= 330 (min_train=200 + purge=10 + calib=60 + test=60).",
+    "step_6": "Assign status: ELIGIBLE (rows >= 510, 4 folds), ELIGIBLE_WITH_TRUNCATION (rows 390-509, 2-3 folds), ELIGIBLE_WITH_REDUCED_HISTORY (rows 330-389, 1 fold), BLOCKED (< 330 rows)."
+  },
+  "prohibitions": [
+    "NO synthetic PCR creation",
+    "NO zero-filling pre-F&O sessions",
+    "NO forward/backward filling across unavailable contract periods",
+    "NO feature dropping or pipeline hash alteration"
+  ],
+  "authoritative_status_distribution": {
+    "ELIGIBLE": 47,
+    "ELIGIBLE_WITH_TRUNCATION": 3,
+    "ELIGIBLE_WITH_REDUCED_HISTORY": 1,
+    "BLOCKED_PENDING_MORE_DATA": 0
+  }
+}

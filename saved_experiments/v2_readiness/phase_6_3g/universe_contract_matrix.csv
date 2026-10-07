@@ -1,0 +1,10 @@
+Component,Universe Input,PIT-Compatible,Contract Change,Notes
+Trainer (src/ml/trainer.py),Explicit universe_id (PROJECT_UNIVERSE_V1),YES,MINOR CONFIGURATION CHANGE,Pass universe_id to trainer rather than hardcoding TICKERS import.
+Dataset Resolver (src/ml/training/dataset_resolver.py),Explicit universe_id scope in resolver query,YES,MINOR CONFIGURATION CHANGE,Accepts universe_id context. For V2: defaults to PROJECT_UNIVERSE_V1.
+Daily Pipeline (src/pipeline/daily.py),provider.get_members(universe_id),YES,MINOR CONFIGURATION CHANGE,Query inference-eligible members intersecting with model_registry.ACTIVE.
+Model Registry (src/ml/model_registry.py),Independent of universe definition,YES,NO CHANGE REQUIRED,ACTIVE status strictly governs production deployment lifecycle.
+Prediction History (src/ml/history.py),universe_snapshot_id recorded in cohort metadata,YES,MINOR CONFIGURATION CHANGE,Records snapshot ID for daily runs. Existing records remain valid.
+Settlement (src/ml/settlement.py),None (queries pending predictions),YES,NO CHANGE REQUIRED,Settles pending records independently of current universe membership.
+API (app.py),provider.get_universe(universe_id),YES,MINOR CONFIGURATION CHANGE,Exposes universe_id and metadata in response envelope without breaking UI.
+Dashboard (frontend),API response universe envelope,YES,NO CHANGE REQUIRED,Renders ticker lists received from API; agnostic to internal resolution.
+Monitoring (audit scripts),provider.get_snapshot(universe_id),YES,MINOR CONFIGURATION CHANGE,Audits verify against canonical universe snapshot hash.

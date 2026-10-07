@@ -1,0 +1,9 @@
+gate,criterion,incumbent_value,candidate_value,delta,confidence_interval,p_value,status
+Macro F1 Improvement,candidate - incumbent >= +0.04,0.2387,0.2481,0.0094,"[-0.0313, 0.0479]",0.653,FAIL
+Balanced Accuracy Improvement,candidate - incumbent >= +0.03,0.3509,0.3573,0.0063,"[-0.0461, 0.0555]",0.759,FAIL
+Statistical Significance,Clustered bootstrap CI strictly > 0,0.0,0.0094,0.0094,"[-0.0313, 0.0479]",0.653,FAIL
+SELL Recall Threshold,candidate SELL recall >= 0.20 (20%),0.0539,0.0539,0.0,N/A,N/A,FAIL
+Per-Ticker Floor,Minimum ticker-level Macro F1 >= 0.15 (15%),0.0,0.0,0.0,N/A,N/A,FAIL
+Calibration ECE Ceiling,candidate ECE <= 0.0800,0.2882,0.1341,-0.1541,N/A,N/A,FAIL
+Economic BUY Return Preservation,candidate BUY mean return > incumbent BUY mean return - 2.37%,-0.0237,-0.0162,0.0075,N/A,N/A,PASS
+Economic BUY Loss Rate Ceiling,candidate BUY loss rate < 0.60 (60%),0.8054,0.7358,-0.0696,N/A,N/A,FAIL

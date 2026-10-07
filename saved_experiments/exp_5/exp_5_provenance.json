@@ -1,0 +1,240 @@
+{
+  "experiment_id": "EXP-5",
+  "parent_experiment": "EXP-4",
+  "experiment_name": "Hyperparameter & Regularization Optimization",
+  "config_hash": "1fb3164b3c5d7846b278fe0c25a0b72256d701b88d832d9c3a3d64fe2f0b3945",
+  "git_commit": "eae3c1bd5fa735cede2699a167a35bfec5bb095a",
+  "timestamp": "2026-10-07T06:12:13.323899+00:00",
+  "python_version": "3.12.9 (tags/v3.12.9:fdb8142, Feb  4 2025, 15:27:58) [MSC v.1942 64 bit (AMD64)]",
+  "package_versions": {
+    "optuna": "4.8.0",
+    "numpy": "2.2.6",
+    "pandas": "3.0.2"
+  },
+  "scope_tickers": [
+    "INFY.NS",
+    "TCS.NS",
+    "WIPRO.NS",
+    "HCLTECH.NS",
+    "TECHM.NS",
+    "NESTLEIND.NS",
+    "HINDUNILVR.NS"
+  ],
+  "additional_override_tickers": [
+    "NTPC.NS",
+    "POWERGRID.NS",
+    "BAJAJFINSV.NS",
+    "SBIN.NS"
+  ],
+  "total_tickers": 11,
+  "conditions": [
+    "EXP-5-BASE",
+    "EXP-5-OPT"
+  ],
+  "canonical_horizon": 10,
+  "theta_min": 0.01,
+  "alpha": 1.0,
+  "feature_pipeline_hash": "f0fa3983b0114cc63635a51f26ef954bd4f64b151ed81673aadadc857717d862",
+  "weighting_strategy": "sqrt_inverse_frequency",
+  "calibration_method": "temperature_scaling",
+  "validation_scheme": "PurgedWalkForwardCV(n_splits=4, purge=10, calib=60, test=60)",
+  "random_seed": 42,
+  "optuna_seed": 42,
+  "n_trials_per_ticker": 50,
+  "search_space_definition": {
+    "max_depth": [
+      3,
+      6
+    ],
+    "min_child_weight": [
+      5,
+      15
+    ],
+    "learning_rate": [
+      0.02,
+      0.1
+    ],
+    "n_estimators": [
+      100,
+      400
+    ],
+    "subsample": [
+      0.7,
+      1.0
+    ],
+    "colsample_bytree": [
+      0.7,
+      1.0
+    ],
+    "reg_lambda": 5.0,
+    "reg_alpha": 1.0,
+    "gamma": 0.0
+  },
+  "baseline_hyperparameters": {
+    "max_depth": 4,
+    "min_child_weight": 8,
+    "learning_rate": 0.05,
+    "n_estimators": 150,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "reg_lambda": 5.0,
+    "reg_alpha": 1.0,
+    "gamma": 0.0
+  },
+  "selected_hyperparameters": [
+    {
+      "ticker": "BAJAJFINSV.NS",
+      "scope_group": "extended",
+      "max_depth": 5,
+      "min_child_weight": 9,
+      "learning_rate": 0.0989,
+      "n_estimators": 300,
+      "subsample": 0.9,
+      "colsample_bytree": 1.0,
+      "gamma": 0.0,
+      "reg_alpha": 1.0,
+      "reg_lambda": 5.0,
+      "best_val_macro_f1": 0.3286
+    },
+    {
+      "ticker": "HCLTECH.NS",
+      "scope_group": "primary",
+      "max_depth": 3,
+      "min_child_weight": 14,
+      "learning_rate": 0.0437,
+      "n_estimators": 300,
+      "subsample": 1.0,
+      "colsample_bytree": 0.85,
+      "gamma": 0.0,
+      "reg_alpha": 1.0,
+      "reg_lambda": 5.0,
+      "best_val_macro_f1": 0.3179
+    },
+    {
+      "ticker": "HINDUNILVR.NS",
+      "scope_group": "primary",
+      "max_depth": 6,
+      "min_child_weight": 11,
+      "learning_rate": 0.0549,
+      "n_estimators": 200,
+      "subsample": 0.9,
+      "colsample_bytree": 0.7,
+      "gamma": 0.0,
+      "reg_alpha": 1.0,
+      "reg_lambda": 5.0,
+      "best_val_macro_f1": 0.3926
+    },
+    {
+      "ticker": "INFY.NS",
+      "scope_group": "primary",
+      "max_depth": 5,
+      "min_child_weight": 6,
+      "learning_rate": 0.0627,
+      "n_estimators": 400,
+      "subsample": 1.0,
+      "colsample_bytree": 0.9,
+      "gamma": 0.0,
+      "reg_alpha": 1.0,
+      "reg_lambda": 5.0,
+      "best_val_macro_f1": 0.3445
+    },
+    {
+      "ticker": "NESTLEIND.NS",
+      "scope_group": "primary",
+      "max_depth": 4,
+      "min_child_weight": 13,
+      "learning_rate": 0.0346,
+      "n_estimators": 300,
+      "subsample": 1.0,
+      "colsample_bytree": 1.0,
+      "gamma": 0.0,
+      "reg_alpha": 1.0,
+      "reg_lambda": 5.0,
+      "best_val_macro_f1": 0.3628
+    },
+    {
+      "ticker": "NTPC.NS",
+      "scope_group": "extended",
+      "max_depth": 6,
+      "min_child_weight": 7,
+      "learning_rate": 0.0638,
+      "n_estimators": 350,
+      "subsample": 0.9,
+      "colsample_bytree": 1.0,
+      "gamma": 0.0,
+      "reg_alpha": 1.0,
+      "reg_lambda": 5.0,
+      "best_val_macro_f1": 0.3197
+    },
+    {
+      "ticker": "POWERGRID.NS",
+      "scope_group": "extended",
+      "max_depth": 3,
+      "min_child_weight": 15,
+      "learning_rate": 0.0689,
+      "n_estimators": 350,
+      "subsample": 1.0,
+      "colsample_bytree": 1.0,
+      "gamma": 0.0,
+      "reg_alpha": 1.0,
+      "reg_lambda": 5.0,
+      "best_val_macro_f1": 0.3222
+    },
+    {
+      "ticker": "SBIN.NS",
+      "scope_group": "extended",
+      "max_depth": 5,
+      "min_child_weight": 6,
+      "learning_rate": 0.0821,
+      "n_estimators": 250,
+      "subsample": 0.8,
+      "colsample_bytree": 0.9,
+      "gamma": 0.0,
+      "reg_alpha": 1.0,
+      "reg_lambda": 5.0,
+      "best_val_macro_f1": 0.262
+    },
+    {
+      "ticker": "TCS.NS",
+      "scope_group": "primary",
+      "max_depth": 4,
+      "min_child_weight": 12,
+      "learning_rate": 0.0809,
+      "n_estimators": 300,
+      "subsample": 0.95,
+      "colsample_bytree": 0.75,
+      "gamma": 0.0,
+      "reg_alpha": 1.0,
+      "reg_lambda": 5.0,
+      "best_val_macro_f1": 0.2963
+    },
+    {
+      "ticker": "TECHM.NS",
+      "scope_group": "primary",
+      "max_depth": 3,
+      "min_child_weight": 10,
+      "learning_rate": 0.0242,
+      "n_estimators": 200,
+      "subsample": 0.75,
+      "colsample_bytree": 0.9,
+      "gamma": 0.0,
+      "reg_alpha": 1.0,
+      "reg_lambda": 5.0,
+      "best_val_macro_f1": 0.3843
+    },
+    {
+      "ticker": "WIPRO.NS",
+      "scope_group": "primary",
+      "max_depth": 6,
+      "min_child_weight": 13,
+      "learning_rate": 0.0999,
+      "n_estimators": 250,
+      "subsample": 0.75,
+      "colsample_bytree": 0.9,
+      "gamma": 0.0,
+      "reg_alpha": 1.0,
+      "reg_lambda": 5.0,
+      "best_val_macro_f1": 0.33
+    }
+  ]
+}

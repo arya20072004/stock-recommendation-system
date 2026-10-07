@@ -1,0 +1,57 @@
+{
+  "experiment_id": "EXP-5",
+  "experiment_version": "v2.0",
+  "description": "Hyperparameter & Regularization Optimization via Optuna TPESampler(seed=42) under locked H=10, SQRT weighting, and TEMP calibration.",
+  "target_horizon": 10,
+  "theta_min": 0.01,
+  "alpha": 1.0,
+  "weighting_strategy": "sqrt_inverse_frequency",
+  "calibration_method": "temperature_scaling",
+  "feature_variant": "canonical_v1",
+  "hyperparameters": {
+    "baseline": {
+      "max_depth": 4,
+      "min_child_weight": 8,
+      "learning_rate": 0.05,
+      "n_estimators": 150,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8,
+      "reg_lambda": 5.0,
+      "reg_alpha": 1.0,
+      "gamma": 0.0
+    },
+    "search_space": {
+      "max_depth": [
+        3,
+        6
+      ],
+      "min_child_weight": [
+        5,
+        15
+      ],
+      "learning_rate": [
+        0.02,
+        0.1
+      ],
+      "n_estimators": [
+        100,
+        400
+      ],
+      "subsample": [
+        0.7,
+        1.0
+      ],
+      "colsample_bytree": [
+        0.7,
+        1.0
+      ],
+      "reg_lambda": 5.0,
+      "reg_alpha": 1.0,
+      "gamma": 0.0
+    },
+    "n_trials": 50,
+    "optuna_seed": 42
+  },
+  "random_seed": 42,
+  "dataset_version": "v1"
+}

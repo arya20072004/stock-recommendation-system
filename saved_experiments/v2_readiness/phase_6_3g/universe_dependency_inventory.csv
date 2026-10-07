@@ -1,0 +1,10 @@
+File Path,Symbol Referenced,Semantic Meaning,Coupling Risk,Target Abstraction,Migration Strategy
+src/data/nifty50.py,"TICKERS, NIFTY50_TICKER_MAP",FIXED_PROJECT_UNIVERSE,HIGH: Canonical hardcoded source for 30+ consumers.,src.universe.definition.PROJECT_UNIVERSE_V1_MEMBERS,Maintain as backward-compatible alias wrapping src.universe.
+src/features/v1/engineering.py,SECTOR_MAP,SECTOR_MAPPING,MEDIUM: Hardcodes 52 tickers including TMPV.NS for sector momentum.,Independent SectorRegistry / SectorMapping provider.,Preserve in feature engineering; decouple from index membership.
+src/features/v1/engineering.py,MACRO_TICKERS,PROXY_UNIVERSE,"LOW: External macro indicators (^NSEI, CL=F, etc.).",MacroBenchmarkUniverse,Retain as static macro benchmark list.
+src/data/news_collector.py,"SEARCH_TERMS, TICKERS",FIXED_PROJECT_UNIVERSE,MEDIUM: 51 hardcoded search term keywords.,resolve_universe_members('PROJECT_UNIVERSE_V1'),Consume members from UniverseProvider.
+src/data/collector.py,from src.data.nifty50 import TICKERS,MARKET_DATA_COLLECTION,CRITICAL: Collects only for TICKERS; risks settlement starvation.,CollectionScope = UniverseMembers + PendingSettlementTickers,Decouple collector loop to include pending settlement symbols.
+src/pipeline/daily.py,from src.data.nifty50 import TICKERS,INFERENCE_UNIVERSE,CRITICAL: Hard fails if len(historical_data) != len(TICKERS).,resolve_universe_members('PROJECT_UNIVERSE_V1') intersect ACTIVE,Migrate gate to check active inference models safely.
+src/ml/history.py,from src.data.nifty50 import TICKERS,INFERENCE_COHORT_LOOP,HIGH: Requires active bundle for every ticker in TICKERS.,provider.get_snapshot('PROJECT_UNIVERSE_V1'),Generate cohort based on resolved universe snapshot.
+src/ml/trainer.py,from src.data.nifty50 import TICKERS,TRAINING_UNIVERSE,HIGH: Applies current list backward to 5 years history.,Explicit universe_id parameter passed to run().,Accept universe_id='PROJECT_UNIVERSE_V1' parameter.
+app.py,"from src.data.nifty50 import TICKERS, NIFTY50_TICKER_MAP",API_PRESENTATION,MEDIUM: Serves static ticker map to frontend.,provider.get_universe('PROJECT_UNIVERSE_V1'),Wrap response in universe metadata envelope.

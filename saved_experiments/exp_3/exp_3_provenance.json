@@ -1,0 +1,36 @@
+{
+  "experiment_id": "EXP-3",
+  "experiment_name": "Post-Hoc Probability Calibration Comparison",
+  "config_hash": "3da6c303c5521330c0dadbc86c734c5d44a5605699a4b04e3bf7aa141137c426",
+  "git_commit": "eae3c1bd5fa735cede2699a167a35bfec5bb095a",
+  "timestamp": "2026-10-07T03:24:07.527271+00:00",
+  "scope_tickers": [
+    "INFY.NS",
+    "TCS.NS",
+    "WIPRO.NS",
+    "HCLTECH.NS",
+    "TECHM.NS",
+    "NESTLEIND.NS",
+    "HINDUNILVR.NS"
+  ],
+  "additional_override_tickers": [
+    "NTPC.NS",
+    "POWERGRID.NS",
+    "BAJAJFINSV.NS",
+    "SBIN.NS"
+  ],
+  "calibration_conditions": {
+    "EXP-3-RAW": "none",
+    "EXP-3-SIGMOID": "platt_sigmoid",
+    "EXP-3-TEMP": "temperature_scaling"
+  },
+  "canonical_horizon": 10,
+  "theta_min": 0.01,
+  "alpha": 1.0,
+  "weighting_strategy": "sqrt_inverse_frequency",
+  "random_seed": 42,
+  "model_architecture": "XGBClassifier(max_depth=4, lr=0.05, n_est=150, subsample=0.8, colsample=0.8, min_child_weight=8)",
+  "validation_scheme": "PurgedWalkForwardCV(n_splits=4, purge=10, calib=60, test=60)",
+  "calibration_isolation": "Fitted strictly on 60-session calibration window; zero test leakage",
+  "bootstrap_methodology": "Paired clustered bootstrap on out-of-time test predictions, clustered by market_date, 2000 resamples"
+}

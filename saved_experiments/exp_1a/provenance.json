@@ -1,0 +1,41 @@
+{
+  "experiment_id": "EXP-1A",
+  "experiment_name": "Horizon Unification Diagnostic",
+  "config_hash": "2831fb9b22f455ff8aa36ebabcf5b0d87777a1f9de5b87b323d2e0c911fd946c",
+  "git_commit": "eae3c1bde514a42b936551b66ae6165e8a71c48d",
+  "timestamp": "2026-10-06T18:37:17.759098+00:00",
+  "scope_tickers": [
+    "INFY.NS",
+    "TCS.NS",
+    "WIPRO.NS",
+    "HCLTECH.NS",
+    "TECHM.NS",
+    "NESTLEIND.NS",
+    "HINDUNILVR.NS"
+  ],
+  "additional_override_tickers": [
+    "NTPC.NS",
+    "POWERGRID.NS",
+    "BAJAJFINSV.NS",
+    "SBIN.NS"
+  ],
+  "legacy_horizon_map": {
+    "INFY.NS": 5,
+    "TCS.NS": 10,
+    "WIPRO.NS": 5,
+    "HCLTECH.NS": 5,
+    "TECHM.NS": 10,
+    "NESTLEIND.NS": 10,
+    "HINDUNILVR.NS": 10,
+    "NTPC.NS": 5,
+    "POWERGRID.NS": 5,
+    "BAJAJFINSV.NS": 5,
+    "SBIN.NS": 5
+  },
+  "v2_horizon": 10,
+  "theta_min": 0.01,
+  "alpha": 1.0,
+  "random_seed": 42,
+  "model_architecture": "XGBClassifier(max_depth=4, lr=0.05, n_est=150)",
+  "validation_scheme": "PurgedWalkForwardCV(n_splits=4, purge=10, calib=60, test=60)"
+}
