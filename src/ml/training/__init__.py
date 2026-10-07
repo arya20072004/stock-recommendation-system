@@ -47,6 +47,12 @@ from .replay import (
     FrozenReplayDataset,
     ChallengerReplayEngine,
 )
+from .dataset_resolver import (
+    resolve_candidate_dataset_version,
+    resolve_training_dataset_path,
+    validate_dataset_schema,
+    V2_CANDIDATE_DATASET_OVERRIDES,
+)
 
 __all__ = [
     "compute_t10_return",
@@ -76,4 +82,8 @@ __all__ = [
     "get_experiment_config",
     "FrozenReplayDataset",
     "ChallengerReplayEngine",
+    "resolve_candidate_dataset_version",
+    "resolve_training_dataset_path",
+    "validate_dataset_schema",
+    "V2_CANDIDATE_DATASET_OVERRIDES",
 ]
