@@ -171,7 +171,7 @@ export function NewsPage() {
               </Card>
               <p className="news-note">
                 Headlines and summaries come from the publishers' RSS feeds (Economic Times, Business Standard, Mint, BusinessLine,
-                Business Today, NDTV Profit), collected each evening. Stocks are matched by company name and event tags by headline,
+                Business Today, NDTV Profit), collected every 30 minutes on weekdays from 8:00 to 17:30 and again each evening. Stocks are matched by company name and event tags by headline,
                 both automatically, so the odd one is wrong.
               </p>
             </>

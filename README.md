@@ -168,6 +168,7 @@ python scripts/market.py indices          # NSE index closes (Nifty 50/500/Bank/
 python scripts/market.py fundamentals --all   # Yahoo Finance fundamentals (~30 min for all; nightly does 120)
 python scripts/market.py snapshot         # the one-file market snapshot the site loads (~65 KB gzipped)
 python scripts/market.py news             # publisher RSS -> MongoDB `market_news` + FinBERT sentiment + story groups
+python scripts/market.py intraday         # news, and the results calendar if over 3 h old (daytime task)
 python scripts/market.py news --retag     # re-tag every stored article after the event rules change
 python scripts/market.py calendar         # NSE board-meeting calendar (results dates) + price reactions (~30 s)
 python scripts/market.py positions        # nightly review of My Positions (stores each action)
@@ -205,6 +206,11 @@ logging to `logs/shadow/`. Task result 0 = fine; 1/2 = daily failed/degraded; 20
 10+N = shadow step; 30+N = market step (1 = prices/snapshot failed, 5 = an optional step failed: indices,
 calendar, fundamentals, positions review or news).
 Do not edit the `.cmd` file while the task is running: cmd.exe reads batch files as it executes them.
+
+A second task, "StockRecs Daytime News", runs `scripts/run_news_task.cmd` every 30 minutes on weekdays from
+08:00 to 17:30 IST (20-minute limit, never two at once): `scripts/market.py intraday` collects publisher news
+with FinBERT tone and story groups, and refreshes the NSE results calendar when it is over 3 hours old.
+It logs to `logs/news/news_<date>.log`; result 0 = fine, 5 = news or calendar failed.
 
 ## Testing
 The targeted safety/acceptance suite for the corrective pipeline enforcement can be run via:

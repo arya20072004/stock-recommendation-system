@@ -2,6 +2,8 @@
 Site-wide market data for the web app (Nifty 500 + every stock with an Investor call).
 
     python scripts/market.py nightly              # everything below, in order (run by the 21:30 task)
+    python scripts/market.py intraday             # news (+ FinBERT, story groups) and, every 3 h, the results
+                                                  # calendar; run every 30 min on weekdays by the daytime task
     python scripts/market.py prices               # per-stock price files from the NSE archive (~1 min)
     python scripts/market.py indices [--start 2017-01-01]   # NSE index closes
     python scripts/market.py fundamentals [--budget 120 | --all] [--symbols TCS INFY]
@@ -13,6 +15,7 @@ Site-wide market data for the web app (Nifty 500 + every stock with an Investor 
 
 Exit codes (nightly): 0 fine, 1 prices or snapshot failed (the site shows yesterday's data),
 5 an optional step failed (indices, calendar, fundamentals, positions review or news; the site still updates).
+Exit codes (intraday): 0 fine, 5 news or calendar failed (the site keeps what it had).
 """
 
 import argparse
@@ -79,6 +82,28 @@ def nightly(args) -> int:
     return 0 if all(r["ok"] for r in results.values()) else 5
 
 
+CALENDAR_REFRESH_HOURS = 3
+
+
+def intraday(args) -> int:
+    """Daytime refresh: publisher news every run; NSE's board-meeting calendar when it is over 3 hours old."""
+    from datetime import datetime, timedelta
+
+    from src.market.events_calendar import load_calendar, refresh_calendar
+    from src.market.news_feeds import collect_news, score_sentiment
+
+    results = {}
+    step("news", collect_news, results)
+    if not args.no_sentiment:
+        step("news_sentiment", score_sentiment, results)
+    fetched = (load_calendar().get("meta") or {}).get("fetched_at")
+    age = datetime.now().astimezone() - datetime.fromisoformat(fetched) if fetched else None
+    if args.calendar or age is None or age > timedelta(hours=CALENDAR_REFRESH_HOURS):
+        step("calendar", refresh_calendar, results)
+    print(json.dumps(results, indent=1, default=str))
+    return 0 if all(r["ok"] for r in results.values()) else 5
+
+
 def _recent_start():
     import pandas as pd
 
@@ -104,6 +129,9 @@ def main():
     p.add_argument("--no-fundamentals", action="store_true")
     p.add_argument("--no-news", action="store_true")
     p.add_argument("--no-sentiment", action="store_true")
+    p = sub.add_parser("intraday")
+    p.add_argument("--no-sentiment", action="store_true")
+    p.add_argument("--calendar", action="store_true", help="refresh the results calendar even if it is recent")
     sub.add_parser("prices")
     p = sub.add_parser("indices")
     p.add_argument("--start", default=None)
@@ -126,6 +154,8 @@ def main():
 
     if args.cmd == "nightly":
         return nightly(args)
+    if args.cmd == "intraday":
+        return intraday(args)
     if args.cmd == "prices":
         from src.market.prices import build_price_store
 
