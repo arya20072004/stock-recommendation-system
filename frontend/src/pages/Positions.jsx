@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { BellRing, CircleAlert, Pencil, Plus, RotateCcw, Trash2, Wallet, X } from 'lucide-react'
+import { BellRing, CircleAlert, Pencil, Plus, RotateCcw, ScanSearch, Trash2, Wallet, X } from 'lucide-react'
 import { Badge } from '../components/common/Badge'
 import { Button } from '../components/common/Button'
 import { Card } from '../components/common/Card'
@@ -14,6 +14,7 @@ import { StockTable } from '../components/market/StockTable'
 import { Pct } from '../components/market/Pct'
 import { useMarketSnapshot } from '../hooks/useMarket'
 import { usePositionActions, usePositions } from '../hooks/usePositions'
+import { fetchPositionAdvice } from '../api/calls'
 import { formatDate } from '../utils/callFormat'
 import { formatCurrency } from '../utils/formatters'
 import '../components/market/market.css'
@@ -35,14 +36,14 @@ export function Positions() {
   const [form, setForm] = useState(null)        // null | { mode: 'add' | 'edit', position? }
   const [selectedId, setSelectedId] = useState(null)
 
-  // Links like /positions?add=TCS&price=3500 (from Calls and stock pages) open the form pre-filled.
+  // Links like /positions?add=TCS&price=3500 (from Calls and stock pages) open the form pre-filled;
+  // &date=...&check=1 (old /advisor links) also checks the position straight away, without saving it.
   useEffect(() => {
-    const add = params.get('add')
-    if (add) {
-      setForm({ mode: 'add', symbol: add.toUpperCase(), price: params.get('price') || '' })
+    if (params.has('add')) {
+      setForm({ mode: 'add', symbol: (params.get('add') || '').toUpperCase(), price: params.get('price') || '',
+        date: params.get('date') || '', check: params.get('check') === '1' })
       const next = new URLSearchParams(params)
-      next.delete('add')
-      next.delete('price')
+      for (const key of ['add', 'price', 'date', 'check']) next.delete(key)
       setParams(next, { replace: true })
     }
   }, [params, setParams])
@@ -322,7 +323,7 @@ function PositionForm({ initial, snapshot, onClose, onSaved }) {
     symbol: p?.symbol ?? initial.symbol ?? '',
     qty: p?.qty ?? '',
     buy_price: p?.buy_price ?? initial.price ?? '',
-    buy_date: p?.buy_date ?? (initial.symbol ? today() : ''),
+    buy_date: p?.buy_date ?? initial.date ?? (initial.symbol ? today() : ''),
     profile: p?.profile ?? 'protect',
     note: p?.note ?? '',
   })
@@ -339,13 +340,34 @@ function PositionForm({ initial, snapshot, onClose, onSaved }) {
     else create.mutate(payload, { onSuccess })
   }
 
+  // "Check without saving" (what the separate Position Advisor page used to do): advice for these
+  // numbers, shown under the form; the user can still add the position afterwards.
+  const [check, setCheck] = useState({ advice: null, error: null, loading: false, key: null })
+  const formRef = useRef(null)
+  const checkKey = `${values.symbol}|${values.buy_price}|${values.buy_date}|${values.profile}`
+  const canCheck = values.symbol && Number(values.buy_price) > 0 && values.buy_date
+  const runCheck = async () => {
+    if (!formRef.current?.reportValidity()) return
+    setCheck(c => ({ ...c, loading: true, error: null }))
+    try {
+      const advice = await fetchPositionAdvice({ symbol: values.symbol, buy_price: Number(values.buy_price), buy_date: values.buy_date, profile: values.profile })
+      setCheck({ advice, error: null, loading: false, key: checkKey })
+    } catch (err) {
+      setCheck({ advice: null, error: err.message, loading: false, key: checkKey })
+    }
+  }
+  useEffect(() => {
+    if (initial.check && canCheck) runCheck()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   return (
     <Card className="position-form-card">
       <div className="position-form-card__head">
         <h2>{editing ? `Edit ${p.symbol}` : 'Add a position'}</h2>
         <Button variant="ghost" onClick={onClose} aria-label="Close the form"><X size={18} /></Button>
       </div>
-      <form className="position-form" onSubmit={submit}>
+      <form ref={formRef} className="position-form" onSubmit={submit}>
         <label className="pf-field pf-field--symbol">
           <span>Stock (NSE symbol)</span>
           <input list="position-symbols" value={values.symbol} onChange={set('symbol')} placeholder="e.g. RELIANCE" autoComplete="off" required autoFocus={!editing} />
@@ -377,11 +399,29 @@ function PositionForm({ initial, snapshot, onClose, onSaved }) {
           <input value={values.note ?? ''} onChange={set('note')} maxLength={500} placeholder="Why you bought it, broker, lot…" />
         </label>
         <div className="pf-buttons">
-          <Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? 'Checking…' : editing ? 'Save changes' : 'Add position'}</Button>
+          <Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? 'Saving…' : editing ? 'Save changes' : 'Add position'}</Button>
+          {!editing && (
+            <Button type="button" variant="secondary" onClick={runCheck} disabled={check.loading || !canCheck}
+              title="See the stop-loss, target, review date and action for these numbers without saving anything">
+              <ScanSearch size={16} aria-hidden="true" />{check.loading ? 'Checking…' : 'Check without saving'}
+            </Button>
+          )}
           <Button variant="ghost" onClick={onClose}>Cancel</Button>
           {mutation.isError && <span className="text-down pf-error" role="alert">{mutation.error.message}</span>}
         </div>
       </form>
+      {check.error && <p className="text-down pf-error" role="alert">{check.error}</p>}
+      {check.advice && (
+        <div className="pf-check" aria-live="polite">
+          <AdviceCard advice={check.advice} stale={check.loading || check.key !== checkKey}>
+            <p className="pf-check__note">
+              {check.key !== checkKey
+                ? 'You changed the numbers since this check: press Check without saving again.'
+                : 'Not saved. Press Add position to keep it here: saved positions are checked every evening and flagged when the action changes.'}
+            </p>
+          </AdviceCard>
+        </div>
+      )}
     </Card>
   )
 }

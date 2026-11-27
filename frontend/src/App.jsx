@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useParams, useSearchParams } from 'react-router-dom'
 import { AppLayout } from './components/layout/AppLayout'
 import { Dashboard } from './pages/Dashboard'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -18,8 +18,17 @@ const PredictionHistory = lazy(() => import('./pages/PredictionHistory').then(m 
 const PredictionDetail = lazy(() => import('./pages/PredictionDetail').then(m => ({ default: m.PredictionDetail })))
 const TradeCalls = lazy(() => import('./pages/TradeCalls').then(m => ({ default: m.TradeCalls })))
 const Positions = lazy(() => import('./pages/Positions').then(m => ({ default: m.Positions })))
-const PositionAdvisor = lazy(() => import('./pages/PositionAdvisor').then(m => ({ default: m.PositionAdvisor })))
 const ModelIntelligence = lazy(() => import('./pages/ModelIntelligence').then(m => ({ default: m.ModelIntelligence })))
+
+/** The Position Advisor is now part of My Positions ("Check without saving"); old links keep their numbers. */
+function AdvisorRedirect() {
+  const [params] = useSearchParams()
+  const next = new URLSearchParams({ add: (params.get('symbol') || '').toUpperCase() })
+  if (params.get('price')) next.set('price', params.get('price'))
+  if (params.get('date')) next.set('date', params.get('date'))
+  if (params.get('symbol') && params.get('price') && params.get('date')) next.set('check', '1')
+  return <Navigate to={`/positions?${next}`} replace />
+}
 
 /** Old article links (/news/<id>) open the article in the reader on the news page. */
 function NewsArticleRedirect() {
@@ -49,7 +58,7 @@ export default function App() {
           <Route path="/research/signals" element={<SuspenseWrapper><Recommendations /></SuspenseWrapper>} />
           <Route path="/calls" element={<SuspenseWrapper><TradeCalls /></SuspenseWrapper>} />
           <Route path="/positions" element={<SuspenseWrapper><Positions /></SuspenseWrapper>} />
-          <Route path="/advisor" element={<SuspenseWrapper><PositionAdvisor /></SuspenseWrapper>} />
+          <Route path="/advisor" element={<AdvisorRedirect />} />
           <Route path="/news" element={<SuspenseWrapper><NewsPage /></SuspenseWrapper>} />
           <Route path="/news/:newsId" element={<NewsArticleRedirect />} />
           <Route path="/calendar" element={<SuspenseWrapper><ResultsCalendar /></SuspenseWrapper>} />

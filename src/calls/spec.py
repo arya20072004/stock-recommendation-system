@@ -65,7 +65,7 @@ CALL_TEXT = {
     },
     "HOLD": {
         "headline": "HOLD / NO NEW ENTRY",
-        "holder": "No strong view. Keep holding with your existing plan (use the position advisor).",
+        "holder": "No strong view. Keep holding with your own plan (add it in My Positions for a stop-loss and target).",
         "new": "No new entry today. Better-ranked stocks are available.",
         "fno": "No trade.",
     },

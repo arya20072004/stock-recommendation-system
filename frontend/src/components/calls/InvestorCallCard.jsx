@@ -40,7 +40,7 @@ export function InvestorCallCard({ call, spec, compact = false }) {
           <div><span>Price</span><strong className="mono">{formatCurrency(call.ref_price)}</strong></div>
           <div><span>Chance a 3-month BUY would hit its target first</span><strong className="mono">{formatChance(call.p_target)}</strong></div>
           <p className="investor-call-card__hint">
-            Stop-loss and target are given for BUY calls. Already holding it? Get your own plan in the Position Advisor.
+            Stop-loss and target are given for BUY calls. Already holding it? Add it in My Positions for a plan built from your own buy price.
           </p>
         </div>
       )}

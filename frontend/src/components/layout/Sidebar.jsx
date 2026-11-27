@@ -1,4 +1,4 @@
-import { BarChart3, BookOpenCheck, BrainCircuit, BriefcaseBusiness, CalendarClock, CalendarDays, ChartNoAxesCombined, Crosshair, LayoutDashboard, ListFilter, Newspaper, Star, X } from 'lucide-react'
+import { BarChart3, BookOpenCheck, BrainCircuit, BriefcaseBusiness, CalendarDays, ChartNoAxesCombined, Crosshair, LayoutDashboard, ListFilter, Newspaper, Star, X } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { Button } from '../common/Button'
 import './layout.css'
@@ -8,7 +8,6 @@ const groups = [
   { label: 'Trade Calls', items: [
     { to: '/calls', label: 'Calls', icon: Crosshair },
     { to: '/positions', label: 'My Positions', icon: BriefcaseBusiness },
-    { to: '/advisor', label: 'Position Advisor', icon: CalendarClock },
   ] },
   { label: 'Discover', items: [
     { to: '/screener', label: 'Screener', icon: ListFilter },
