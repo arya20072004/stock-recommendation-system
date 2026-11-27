@@ -65,6 +65,14 @@ FEATURES_DIR = "saved_features"
 DEFAULT_PREDICTION_HORIZON = 10
 
 
+def get_prediction_horizon(ticker: str, engineering_module) -> int:
+    """Training horizon (in sessions) for ticker under the given feature pipeline."""
+    overrides = getattr(engineering_module, "TICKER_HORIZON_OVERRIDE", None)
+    if not isinstance(overrides, dict):
+        overrides = {}
+    return int(overrides.get(ticker, DEFAULT_PREDICTION_HORIZON))
+
+
 class PredictionDataNotReadyError(Exception):
     """
     Raised when a ticker cannot safely receive a prediction because required
@@ -693,20 +701,14 @@ def generate_and_persist_predictions(client, last_completed_session: date, predi
             # Prediction horizon
             # ----------------------------------------------------------
             #
-            # The previous history.py imported:
-            #
-            #     TICKER_HORIZON_OVERRIDE
-            #
-            # from engineering.py, but that constant is not part of the
-            # current engineering module.
-            #
-            # Until horizon configuration has a canonical persisted
-            # source, use the system's current default of 10 sessions.
+            # Must match the horizon the model was trained on, which
+            # trainer.create_dataset() takes from the pipeline's
+            # TICKER_HORIZON_OVERRIDE (default 10). Recording 10 for a
+            # model trained on a 5-session target made settlement grade
+            # it against a different question than it was trained on.
             # ----------------------------------------------------------
 
-            horizon = (
-                DEFAULT_PREDICTION_HORIZON
-            )
+            horizon = get_prediction_horizon(ticker, engineering_module)
 
             # ----------------------------------------------------------
             # Model version

@@ -396,8 +396,14 @@ def warm_macro_cache(start_date=None, end_date=None, tickers=None):
             warmed[t] = 0
     return warmed
 
+# Calendar-day lookback fetched before start_date so the 200-session SMA behind
+# market_regime is fully warmed up on the first row the caller asks for.
+NIFTY_SMA_WARMUP_DAYS = 400
+
+
 def _prepare_nifty_data(start_date, end_date, prediction_target_date=None):
-    nifty_df = _fetch_cached_macro("^NSEI", start_date, end_date)
+    warmup_start = pd.Timestamp(start_date) - timedelta(days=NIFTY_SMA_WARMUP_DAYS)
+    nifty_df = _fetch_cached_macro("^NSEI", warmup_start, end_date)
     is_valid, nifty_df = _validate_macro_asset(nifty_df, "^NSEI", min_valid_rows=200)
 
     if not is_valid:
@@ -408,12 +414,16 @@ def _prepare_nifty_data(start_date, end_date, prediction_target_date=None):
 
     nifty_df["nifty_return"] = nifty_df["nifty_close"].pct_change()
     nifty_df["nifty_sma_200"] = nifty_df["nifty_close"].rolling(window=200).mean()
-    
+
     if prediction_target_date:
         nifty_df = nifty_df.reindex(nifty_df.index.union([pd.Timestamp(prediction_target_date)]))
-        
-    # Shift by one day to avoid same-day lookahead leakage.
-    nifty_df["market_regime"] = (nifty_df["nifty_close"] > nifty_df["nifty_sma_200"]).astype(int).shift(1)
+
+    # Shift by one day to avoid same-day lookahead leakage. Undefined (NaN)
+    # while the SMA is still warming up, instead of silently reading as a
+    # bear regime (comparison against NaN used to yield 0).
+    above_sma = (nifty_df["nifty_close"] > nifty_df["nifty_sma_200"]).astype(float)
+    above_sma[nifty_df["nifty_sma_200"].isna()] = np.nan
+    nifty_df["market_regime"] = above_sma.shift(1)
     return nifty_df
 
 
@@ -846,62 +856,90 @@ def _find_col(df_in, *tokens):
     return None
 
 
-def _is_expiry_week(idx):
-    """NSE F&O expiry week: week containing last Thursday of the month."""
-    result = np.zeros(len(idx), dtype=int)
-    for i, dt in enumerate(idx):
-        last_day = calendar.monthrange(dt.year, dt.month)[1]
-        last_thu = max(
-            d for d in range(1, last_day + 1)
-            if pd.Timestamp(dt.year, dt.month, d).weekday() == 3
-        )
-        expiry = pd.Timestamp(dt.year, dt.month, last_thu)
-        week_start = expiry - pd.Timedelta(days=4)
-        if week_start <= dt <= expiry:
-            result[i] = 1
-    return result
+# NSE moved monthly equity-derivative expiry from the last Thursday to the
+# last Tuesday of the month for contracts expiring on/after this date.
+NSE_TUESDAY_EXPIRY_EFFECTIVE = pd.Timestamp(2025, 9, 1)
+EXPIRY_WEEK_SESSIONS = 4
+
+
+def _month_sessions(idx):
+    """
+    Full NSE session calendar for every calendar month touched by idx, grouped
+    by month period. Derived from the exchange calendar (known in advance),
+    NOT from the rows present in the DataFrame, so a partially-elapsed month at
+    inference time is treated exactly like the same month during training.
+    """
+    from src.data.session_calendar import sessions_between
+
+    if len(idx) == 0:
+        return {}
+    first = pd.Timestamp(idx.min()).to_period("M").start_time
+    last = pd.Timestamp(idx.max()).to_period("M").end_time.normalize()
+    sessions = sessions_between(first, last)
+    return {
+        period: group
+        for period, group in pd.Series(sessions, index=sessions).groupby(sessions.to_period("M"))
+    }
+
+
+def _monthly_expiry(period, month_sessions):
+    """Last-Thursday (pre-2025-09) or last-Tuesday expiry, rolled back to the
+    previous session when the expiry day is an exchange holiday."""
+    weekday = 1 if period.start_time >= NSE_TUESDAY_EXPIRY_EFFECTIVE else 3
+    last_day = calendar.monthrange(period.year, period.month)[1]
+    nominal = max(
+        pd.Timestamp(period.year, period.month, d)
+        for d in range(1, last_day + 1)
+        if pd.Timestamp(period.year, period.month, d).weekday() == weekday
+    )
+    eligible = month_sessions[month_sessions <= nominal]
+    return eligible.iloc[-1] if len(eligible) else nominal
+
+
+def _is_expiry_week(idx, month_sessions=None):
+    """1 for the EXPIRY_WEEK_SESSIONS sessions ending on (and including) the
+    monthly NSE F&O expiry session."""
+    month_sessions = month_sessions if month_sessions is not None else _month_sessions(idx)
+    expiry_window = set()
+    for period, sessions in month_sessions.items():
+        expiry = _monthly_expiry(period, sessions)
+        expiry_window.update(sessions[sessions <= expiry].iloc[-EXPIRY_WEEK_SESSIONS:])
+    return np.array([int(pd.Timestamp(dt).normalize() in expiry_window) for dt in idx], dtype=int)
 
 
 def add_calendar_features(df):
     """
     Adds calendar features to a DataFrame with a DatetimeIndex.
-    Identical to the calendar block in ml_trainer.py's create_dataset().
+
+    Session-relative flags (month start/end, quarter end, expiry week) are
+    computed from the NSE exchange calendar rather than by ranking the rows in
+    df. Ranking rows made the newest inference row look like the last session
+    of its month every day (is_month_end was always 1 in production).
     """
     month = df.index.month
     df["month_sin"] = np.sin(2 * np.pi * month / 12)
     df["month_cos"] = np.cos(2 * np.pi * month / 12)
 
-    # Month-end: last 3 trading days of each calendar month
-    df["is_month_end"] = (
-        df.index.to_series()
-        .groupby(df.index.to_period("M"))
-        .transform(lambda x: x.rank(ascending=False) <= 3)
-        .astype(int)
-        .values
-    )
+    month_sessions = _month_sessions(df.index)
+    first_3, last_3, last_5 = set(), set(), set()
+    for sessions in month_sessions.values():
+        first_3.update(sessions.iloc[:3])
+        last_3.update(sessions.iloc[-3:])
+        last_5.update(sessions.iloc[-5:])
 
-    # Month-start: first 3 trading days of each calendar month
-    df["is_month_start"] = (
-        df.index.to_series()
-        .groupby(df.index.to_period("M"))
-        .transform(lambda x: x.rank(ascending=True) <= 3)
-        .astype(int)
-        .values
-    )
+    normalized = df.index.normalize()
 
-    # Quarter-end: last 5 trading days of March/June/September/December
-    quarter_end_months = {3, 6, 9, 12}
-    last_5_of_month = (
-        df.index.to_series()
-        .groupby(df.index.to_period("M"))
-        .transform(lambda x: x.rank(ascending=False) <= 5)
-        .astype(int)
-        .values
-    )
-    in_quarter_end_month = df.index.month.isin(quarter_end_months).astype(int)
-    df["quarter_end"] = last_5_of_month * in_quarter_end_month
+    # Month-end: last 3 trading sessions of each calendar month
+    df["is_month_end"] = normalized.isin(last_3).astype(int)
 
-    df["is_expiry_week"] = _is_expiry_week(df.index)
+    # Month-start: first 3 trading sessions of each calendar month
+    df["is_month_start"] = normalized.isin(first_3).astype(int)
+
+    # Quarter-end: last 5 trading sessions of March/June/September/December
+    in_quarter_end_month = df.index.month.isin({3, 6, 9, 12})
+    df["quarter_end"] = (normalized.isin(last_5) & in_quarter_end_month).astype(int)
+
+    df["is_expiry_week"] = _is_expiry_week(df.index, month_sessions)
 
     # Earnings season: Q4=Apr-May, Q1=Jul-Aug, Q2=Oct-Nov, Q3=Jan-Feb
     earnings_months = {1, 2, 4, 5, 7, 8, 10, 11}

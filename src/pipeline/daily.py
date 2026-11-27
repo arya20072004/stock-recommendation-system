@@ -563,9 +563,10 @@ class DailyPipeline:
             return
             
         dt_str = self.prediction_target_date.strftime("%Y-%m-%d")
+        # Horizon is per-ticker (see history.get_prediction_horizon), so the
+        # batch is identified by market_date alone.
         preds = list(self.db.prediction_history.find({
             "market_date": dt_str,
-            "prediction_horizon": 10
         }))
         
         from src.data.nifty50 import TICKERS
@@ -640,7 +641,6 @@ class DailyPipeline:
             result = self.db.prediction_history.update_many(
                 {
                     "market_date": dt_str,
-                    "prediction_horizon": 10,
                     "status": "UNVALIDATED"
                 },
                 {"$set": {"status": "PENDING"}}
