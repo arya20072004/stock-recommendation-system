@@ -1,0 +1,55 @@
+.calls-workspace { display: flex; flex-direction: column; gap: var(--space-5); max-width: 100rem; margin: 0 auto; width: 100%; min-width: 0; }
+
+.calls-explainer { display: grid; gap: var(--space-3); }
+.calls-explainer__stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3) var(--space-6); font-size: var(--text-sm); color: var(--color-text-secondary); }
+.calls-count { font-size: var(--text-lg); font-weight: var(--weight-bold); margin-right: 0.35rem; letter-spacing: -0.02em; }
+.calls-count--buy { color: var(--color-signal-buy); }
+.calls-count--hold { color: var(--color-signal-hold); }
+.calls-count--sell { color: var(--color-signal-sell); }
+.calls-explainer__details summary { cursor: pointer; font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--color-text-primary); }
+.calls-explainer__body { display: grid; gap: var(--space-3); margin-top: var(--space-3); font-size: var(--text-sm); color: var(--color-text-secondary); line-height: 1.55; max-width: 72rem; }
+.calls-explainer__body p { margin: 0; }
+
+.calls-filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.calls-filters__calls { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.calls-filters__secondary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.calls-filter { padding: var(--space-2) var(--space-4); font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.calls-filter__n { margin-left: 0.35rem; font-size: var(--text-xs); opacity: 0.75; }
+.calls-filter--buy[aria-pressed="true"] { background: color-mix(in srgb, var(--color-signal-buy) 15%, transparent); color: var(--color-signal-buy); border-color: transparent; }
+.calls-filter--hold[aria-pressed="true"] { background: color-mix(in srgb, var(--color-signal-hold) 15%, transparent); color: var(--color-signal-hold); border-color: transparent; }
+.calls-filter--sell[aria-pressed="true"] { background: color-mix(in srgb, var(--color-signal-sell) 15%, transparent); color: var(--color-signal-sell); border-color: transparent; }
+.calls-checkbox { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-secondary); cursor: pointer; }
+
+.calls-guidance { margin: calc(-1 * var(--space-2)) 0 0; font-size: var(--text-sm); color: var(--color-text-secondary); }
+
+.calls-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem); gap: var(--space-5); align-items: start; }
+.calls-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; }
+.calls-detail { position: sticky; top: calc(var(--header-height) + var(--space-4)); display: grid; gap: var(--space-2); scroll-margin-top: var(--space-4); }
+.calls-detail .section-label { margin: 0; }
+.calls-desktop { min-width: 0; }
+.calls-table-card { padding: 0; overflow-x: auto; }
+
+.calls-stock { display: grid; gap: 1px; padding: 0; text-align: left; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
+.calls-stock__symbol { font-weight: var(--weight-semibold); color: var(--color-text-primary); }
+.calls-stock__sector { font-size: var(--text-xs); color: var(--color-text-muted); }
+button.calls-stock:hover .calls-stock__symbol, .calls-stock--active .calls-stock__symbol { color: var(--color-interaction-primary, var(--color-signal-buy)); text-decoration: underline; }
+
+.call-stock-cell { display: inline-flex; align-items: center; gap: var(--space-2); }
+.calls-detail__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.calls-record { display: grid; gap: var(--space-3); }
+
+.calls-mobile { display: none; gap: var(--space-3); }
+.calls-record-empty { margin: 0; font-size: var(--text-sm); color: var(--color-text-secondary); }
+.calls-footnote { margin: var(--space-3) 0 0; font-size: var(--text-xs); color: var(--color-text-muted); }
+
+@media (max-width: 1440px) {
+  .calls-layout { grid-template-columns: minmax(0, 1fr) minmax(19rem, 23rem); }
+}
+
+/* Below this width the detail panel moves under the list. */
+@media (max-width: 1279px) {
+  .calls-layout { grid-template-columns: 1fr; }
+  .calls-detail { position: static; max-width: 40rem; }
+}
+
+

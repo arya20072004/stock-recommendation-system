@@ -21,6 +21,10 @@ import { PredictionStatus } from '../components/common/PredictionStatus'
 import { useWatchlist } from '../context/WatchlistContext'
 import { fetchStockDetails } from '../api/stocks'
 import { fetchNews } from '../api/news'
+import { fetchStockCall } from '../api/calls'
+import { InvestorCallCard } from '../components/calls/InvestorCallCard'
+import { StockKeyStats, StockSnapshotHeader } from '../components/stocks/StockSnapshotSummary'
+import { useStockRow } from '../hooks/useMarket'
 import { directionForValue, formatCurrency, formatPercent, formatSectorName } from '../utils/formatters'
 import '../components/tradingview/tradingview.css'
 import './stock-details.css'
@@ -42,7 +46,10 @@ function formatDate(isoString) {
 export function StockDetails() {
   const { ticker } = useParams()
   const navigate = useNavigate()
-  const decodedTicker = decodeURIComponent(ticker)
+  // Site links use NSE symbols (TATACHEM); the legacy Nifty 50 API uses Yahoo tickers (TATACHEM.NS).
+  const rawTicker = decodeURIComponent(ticker)
+  const decodedTicker = rawTicker.includes('.') ? rawTicker : `${rawTicker.toUpperCase()}.NS`
+  const snapshotRow = useStockRow(decodedTicker)
 
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -59,6 +66,7 @@ export function StockDetails() {
   const [news, setNews] = useState({ data: [], loading: true, error: false })
   const [history, setHistory] = useState({ data: [], loading: true, error: false })
   const [modelIntel, setModelIntel] = useState({ data: null, loading: true, error: false })
+  const [investorCall, setInvestorCall] = useState({ data: null, spec: null, loading: true })
 
   useEffect(() => {
     let active = true
@@ -103,6 +111,11 @@ export function StockDetails() {
       .then(res => { if (active) setModelIntel({ data: res, loading: false, error: false }) })
       .catch(() => { if (active) setModelIntel({ data: null, loading: false, error: true }) })
 
+    setInvestorCall({ data: null, spec: null, loading: true })
+    fetchStockCall(decodedTicker)
+      .then(res => { if (active) setInvestorCall({ data: res.data, spec: res.meta?.spec, loading: false }) })
+      .catch(() => { if (active) setInvestorCall({ data: null, spec: null, loading: false }) })
+
     return () => { active = false }
   }, [decodedTicker])
 
@@ -135,6 +148,31 @@ export function StockDetails() {
         <LoadingState label={`Loading data for ${decodedTicker}...`} />
       </div>
     )
+  }
+
+  if (notFound && snapshotRow.data) {
+    // Not one of the 51 legacy-model stocks: show the market snapshot and the Investor call.
+    return (
+      <div className="stock-details">
+        <button className="back-link" onClick={goBack}><ArrowLeft size={16} aria-hidden="true" />Back</button>
+        <StockSnapshotHeader row={snapshotRow.data} />
+        <div className="details-layout">
+          <div className="details-main"><StockKeyStats row={snapshotRow.data} /></div>
+          <div className="details-sidebar">
+            {investorCall.data && (
+              <section aria-labelledby="investor-call-heading">
+                <h2 id="investor-call-heading" className="section-label">Investor call · about 3 months</h2>
+                <InvestorCallCard call={investorCall.data} spec={investorCall.spec} />
+              </section>
+            )}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (notFound && snapshotRow.isLoading) {
+    return <div className="stock-details"><LoadingState label={`Loading ${rawTicker}...`} /></div>
   }
 
   if (notFound) {
@@ -265,6 +303,14 @@ export function StockDetails() {
         </div>
 
         <div className="details-sidebar">
+          {/* ── Investor call (3-month plan with stop-loss / target) ── */}
+          {investorCall.data && (
+            <section aria-labelledby="investor-call-heading">
+              <h2 id="investor-call-heading" className="section-label">Investor call · about 3 months</h2>
+              <InvestorCallCard call={investorCall.data} spec={investorCall.spec} />
+            </section>
+          )}
+
           {/* ── Model Signal (Desktop) ── */}
           <section aria-labelledby="signal-heading" className="desktop-only">
             <h2 id="signal-heading" className="section-label">Model signal</h2>

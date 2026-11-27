@@ -1,121 +1,89 @@
-import { useEffect, useState } from 'react'
+import { useMemo } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Badge } from '../components/common/Badge'
-import { LoadingState } from '../components/common/LoadingState'
 import { ErrorState } from '../components/common/ErrorState'
-import { ImportantNews } from '../components/dashboard/ImportantNews'
-import { RecommendationSnapshot } from '../components/dashboard/RecommendationSnapshot'
-import { WatchlistPreview } from '../components/dashboard/WatchlistPreview'
+import { Skeleton } from '../components/common/Skeleton'
 import { PageHeader } from '../components/layout/PageHeader'
-import { MobileDataCard } from '../components/common/MobileDataCard'
-import { SignalIndicator } from '../components/common/SignalIndicator'
-import { ConfidenceIndicator } from '../components/common/ConfidenceIndicator'
-import { StockIdentity } from '../components/common/StockIdentity'
-import { PriceDisplay } from '../components/common/PriceDisplay'
-import { ChangeDisplay } from '../components/common/ChangeDisplay'
-import { fetchRecommendations } from '../api/recommendations'
-import { fetchStocksSummary } from '../api/stocks'
-import { fetchNews } from '../api/news'
-import '../components/dashboard/dashboard.css'
+import { MarketStrip } from '../components/dashboard/MarketStrip'
+import { MoversPanel, NewsPanel, PositionsPanel, SectorBoard, TopBuysPanel, WatchlistPanel } from '../components/dashboard/HomePanels'
+import { CallChanges } from '../components/calls/CallChanges'
+import { useMarketSnapshot, toSymbol } from '../hooks/useMarket'
+import { useCallChanges } from '../hooks/useCalls'
+import { usePositions } from '../hooks/usePositions'
+import { useWatchlist } from '../context/WatchlistContext'
+import { fetchNewsStories } from '../api/market'
+import { formatDate } from '../utils/callFormat'
+import '../components/market/market.css'
+import './dashboard-page.css'
 
+/**
+ * Home: the calls and the user's own positions first, then the market around them.
+ * Everything except positions, call changes and news comes from the one cached market snapshot.
+ */
 export function Dashboard() {
-  const [recommendations, setRecommendations] = useState(null)
-  const [stocksSummary, setStocksSummary] = useState(null)
-  const [newsResponse, setNewsResponse] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const snapshot = useMarketSnapshot()
+  const positions = usePositions()
+  const changes = useCallChanges()
+  const { tickers } = useWatchlist()
 
-  useEffect(() => {
-    async function load() {
-      try {
-        setLoading(true)
-        const [recsRes, stocksRes, newsRes] = await Promise.all([
-          fetchRecommendations().catch(() => null),
-          fetchStocksSummary().catch(() => null),
-          fetchNews().catch(() => null)
-        ])
-        
-        if (!recsRes) {
-          throw new Error('Failed to load intelligence data.')
-        }
-
-        setRecommendations(recsRes)
-        setStocksSummary(stocksRes?.data || [])
-        setNewsResponse(newsRes || { data: [], meta: { stale: false } })
-      } catch (err) {
-        setError(err.message || 'An error occurred connecting to the backend.')
-      } finally {
-        setLoading(false)
+  const data = snapshot.data
+  const watchRows = useMemo(() => (data ? tickers.map(t => data.bySymbol.get(toSymbol(t))).filter(Boolean) : []), [data, tickers])
+  const mySymbols = useMemo(() => {
+    const held = (positions.data?.data ?? []).filter(p => p.status === 'OPEN').map(p => p.symbol)
+    return [...new Set([...held, ...watchRows.map(r => r.symbol)])].sort()
+  }, [positions.data, watchRows])
+  const news = useQuery({
+    queryKey: ['news', 'home', mySymbols.join(',')],
+    queryFn: async () => {
+      if (mySymbols.length) {
+        const mine = await fetchNewsStories({ symbol: mySymbols.join(','), limit: 6, days: 7 })
+        if (mine.data?.length) return { ...mine, personal: true }
       }
-    }
-    load()
-  }, [])
+      return fetchNewsStories({ limit: 6 })
+    },
+    enabled: !positions.isLoading,
+    staleTime: 5 * 60 * 1000,
+  })
 
-  if (loading) return <div className="dashboard"><LoadingState label="Loading Dashboard Intelligence" /></div>
-  if (error) return <div className="dashboard"><ErrorState title="Dashboard Unavailable" description={error} /></div>
-  if (!recommendations) return null
+  const header = (
+    <PageHeader title="Dashboard" description="Today's calls, your positions and the market around them."
+      actions={data && (
+        <>
+          <Badge tone="neutral">Prices of {formatDate(data.meta.data_through)}</Badge>
+          {data.meta.calls && <Badge tone="positive">Calls for {formatDate(data.meta.calls.call_date)}</Badge>}
+        </>
+      )} />
+  )
 
-  const { meta, data } = recommendations
-  // Backend provides records already sorted by conviction
-  const topSignals = data.slice(0, 4)
-
-  const isStale = meta.mixed_date || !meta.complete
+  if (snapshot.isError) return <div className="home">{header}<ErrorState title="Market data unavailable" description={snapshot.error.message} /></div>
+  if (snapshot.isLoading) {
+    return (
+      <div className="home">
+        {header}
+        <div className="market-strip">{Array.from({ length: 7 }, (_, i) => <Skeleton key={i} className="home-skeleton home-skeleton--tile" />)}</div>
+        <div className="home-grid">
+          <div className="home-main"><Skeleton className="home-skeleton home-skeleton--panel" /><Skeleton className="home-skeleton home-skeleton--panel" /></div>
+          <div className="home-side"><Skeleton className="home-skeleton home-skeleton--panel" /></div>
+        </div>
+      </div>
+    )
+  }
 
   return (
-    <div className="dashboard">
-      <PageHeader 
-        title="Dashboard" 
-        description="Market and recommendation intelligence." 
-        actions={
-          <>
-            <Badge tone="neutral">{meta.market_date || 'Unknown Date'}</Badge>
-            <Badge tone={isStale ? 'warning' : 'positive'}>{isStale ? 'Partial / Mixed Date' : 'Complete Snapshot'}</Badge>
-          </>
-        } 
-      />
-
-      <div className="dashboard-layout">
-        <div className="dashboard-main">
-          <section aria-labelledby="recommendation-snapshot-heading" className="dashboard-section">
-            <h2 id="recommendation-snapshot-heading" className="section-label">Recommendation Snapshot</h2>
-            <RecommendationSnapshot snapshotData={data} />
-          </section>
-
-          <section aria-labelledby="top-signals-heading" className="dashboard-section">
-            <h2 id="top-signals-heading" className="section-label">Current Signals</h2>
-            <div className="top-signals-grid">
-              {topSignals.length > 0 ? topSignals.map(rec => (
-                <MobileDataCard 
-                  key={rec.ticker}
-                  identity={<StockIdentity ticker={rec.ticker} link />}
-                  primarySignal={<SignalIndicator signal={rec.recommendation} />}
-                  primaryMetrics={
-                    <>
-                      <div><span className="metric-label">Price</span><PriceDisplay price={rec.last_close} /></div>
-                      <div><span className="metric-label">Change</span><ChangeDisplay percentageChange={rec.day_change_pct} /></div>
-                    </>
-                  }
-                  status={<ConfidenceIndicator confidence={rec.confidence} tier={rec.confidence_tier} />}
-                />
-              )) : (
-                <div className="empty-signals">No active signals available.</div>
-              )}
-            </div>
-          </section>
-
-          <section aria-labelledby="watchlist-preview-heading" className="dashboard-section">
-            <h2 id="watchlist-preview-heading" className="section-label">Watchlist</h2>
-            <WatchlistPreview stocksSummary={stocksSummary} />
-          </section>
+    <div className="home">
+      {header}
+      <MarketStrip market={data.market} />
+      <div className="home-grid">
+        <div className="home-main">
+          <PositionsPanel positions={positions.data} />
+          <TopBuysPanel stocks={data.stocks} meta={data.meta} />
+          <CallChanges changes={changes.data} limitPerGroup={8} />
+          <SectorBoard sectors={data.market.sectors} />
         </div>
-
-        <aside className="dashboard-sidebar">
-          <section aria-labelledby="important-news-heading" className="dashboard-section">
-            <h2 id="important-news-heading" className="section-label">Important News</h2>
-            <ImportantNews 
-              stories={newsResponse?.data ? newsResponse.data.slice(0, 4) : []} 
-              isStale={newsResponse?.meta?.stale} 
-            />
-          </section>
+        <aside className="home-side" aria-label="Market activity">
+          <MoversPanel stocks={data.stocks} />
+          <WatchlistPanel rows={watchRows} />
+          <NewsPanel news={news.data} personal={news.data?.personal} />
         </aside>
       </div>
     </div>

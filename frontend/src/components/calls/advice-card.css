@@ -1,0 +1,25 @@
+/* The position advisor result: used by the Position Advisor and My Positions. */
+.advice-card { display: grid; gap: var(--space-5); transition: opacity 0.15s; }
+.advice-card--stale { opacity: 0.55; }
+.advice-card__head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-3); flex-wrap: wrap; }
+.advice-card__symbol { display: block; font-size: var(--text-xl); font-weight: var(--weight-bold); letter-spacing: -0.02em; }
+.advice-card__sub { font-size: var(--text-sm); color: var(--color-text-muted); }
+.advice-card__action { font-size: var(--text-base); padding: 0.4rem 0.9rem; }
+.advice-card__why { margin: 0; font-size: var(--text-base); line-height: 1.55; color: var(--color-text-primary); }
+.advice-metrics { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: var(--space-4); }
+.advice-metrics > div { display: grid; gap: 2px; align-content: start; }
+.advice-metrics span:first-child { font-size: var(--text-xs); color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.advice-metrics strong { font-weight: var(--weight-semibold); }
+.advice-metrics small { font-size: var(--text-xs); color: var(--color-text-muted); }
+.advice-progress { display: flex; align-items: center; gap: var(--space-3); }
+.advice-progress__track { flex: 1; height: 6px; border-radius: var(--radius-pill); background: var(--color-surface-subtle); overflow: hidden; }
+.advice-progress__track span { display: block; height: 100%; background: var(--color-text-muted); }
+.advice-progress__label { font-size: var(--text-xs); color: var(--color-text-muted); white-space: nowrap; }
+.advice-card__model { display: grid; gap: var(--space-1); padding-top: var(--space-4); border-top: 1px solid var(--color-border-subtle); }
+.advice-card__model .section-label { margin: 0; }
+.advice-card__model p { margin: 0; font-size: var(--text-sm); color: var(--color-text-secondary); }
+.advice-warnings { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); }
+.advice-warnings li { display: flex; gap: var(--space-2); align-items: flex-start; padding: var(--space-3); border-radius: var(--radius-md); font-size: var(--text-sm); color: var(--color-text-primary); background: color-mix(in srgb, var(--color-signal-hold) 12%, transparent); }
+.advice-warnings svg { flex: none; margin-top: 2px; color: var(--color-signal-hold); }
+.advice-card__evidence { margin: 0; font-size: var(--text-xs); color: var(--color-text-muted); }
+.advice-card__save { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--color-border-subtle); color: var(--color-text-muted); font-size: var(--text-xs); }

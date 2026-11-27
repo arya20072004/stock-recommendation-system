@@ -1,71 +1,96 @@
+/*
+ * Design tokens. Every colour is defined for light (default) and dark
+ * ([data-theme="dark"], set before first paint by index.html from the saved
+ * preference or the system setting). Components use the semantic names only.
+ *
+ * Palette: cool neutral greys, one blue accent for interaction, and three
+ * signal colours (buy/up green, hold amber, sell/down red) tuned for at least
+ * 4.5:1 contrast on their surfaces in both themes. Signals never rely on colour
+ * alone: badges also carry an arrow icon.
+ */
 :root {
-  /* Semantic Colors - Light Theme (Default) */
-  --color-background-primary: #F5F7FA;
-  --color-background-secondary: #EEF1F5;
+  color-scheme: light;
 
+  /* Surfaces */
+  --color-background-primary: #F3F5F8;
+  --color-background-secondary: #EBEEF3;
   --color-surface-default: #FFFFFF;
-  --color-surface-subtle: #F8FAFC;
+  --color-surface-subtle: #F7F8FA;
   --color-surface-elevated: #FFFFFF;
+  --color-surface-hover: #F0F3F7;
+  --color-surface-sunken: #EEF1F5;
 
-  --color-border-default: #D9DEE7;
-  --color-border-subtle: #E7EBF0;
+  --color-border-default: #DDE2E9;
+  --color-border-subtle: #E9EDF2;
+  --color-border-strong: #C5CCD6;
 
-  --color-text-primary: #17202A;
-  --color-text-secondary: #4B5563;
-  --color-text-muted: #6B7280;
-  --color-text-disabled: #9CA3AF;
+  /* Text */
+  --color-text-primary: #111827;
+  --color-text-secondary: #424C5C;
+  --color-text-muted: #636E7F;
+  --color-text-disabled: #A1A9B5;
+  --color-text-on-accent: #FFFFFF;
 
-  --color-link-default: #2563EB;
+  --color-link-default: #2453D6;
 
-  --color-interaction-primary: #2563EB;
-  --color-interaction-primary-hover: #1D4ED8;
-  --color-interaction-primary-active: #1E40AF;
+  /* Interaction (one accent) */
+  --color-interaction-primary: #2453D6;
+  --color-interaction-primary-hover: #1C44B8;
+  --color-interaction-primary-active: #173896;
   --color-interaction-secondary: #FFFFFF;
-  --color-interaction-selected: #E8F0FE;
-  --color-interaction-focus: #2563EB;
-  --color-interaction-disabled: #E5E7EB;
+  --color-interaction-selected: #E8EEFC;
+  --color-interaction-focus: #2453D6;
+  --color-interaction-disabled: #E4E7EC;
 
-  --color-signal-buy: #15803D;
-  --color-signal-hold: #B45309;
-  --color-signal-sell: #B91C1C;
+  /* Signals and price moves */
+  --color-signal-buy: #0B7D47;
+  --color-signal-hold: #A35F00;
+  --color-signal-sell: #C42B26;
+  --color-up: #0B7D47;
+  --color-down: #C42B26;
+  --color-flat: #636E7F;
 
-  --color-status-success: #15803D;
-  --color-status-warning: #B45309;
-  --color-status-error: #B91C1C;
-  --color-status-info: #1D4ED8;
-  --color-status-pending: #6D28A9;
-  --color-status-demo: #475569;
-  --color-status-stale: #B45309;
-  --color-status-unavailable: #6B7280;
+  --color-status-success: #0B7D47;
+  --color-status-warning: #A35F00;
+  --color-status-error: #C42B26;
+  --color-status-info: #2453D6;
+  --color-status-pending: #6B3FC4;
+  --color-status-demo: #4B5563;
+  --color-status-stale: #A35F00;
+  --color-status-unavailable: #636E7F;
 
-  --color-sentiment-positive: #15803D;
-  --color-sentiment-neutral: #64748B;
-  --color-sentiment-negative: #B91C1C;
-  --color-sentiment-unavailable: #6B7280;
+  --color-sentiment-positive: #0B7D47;
+  --color-sentiment-neutral: #5B6677;
+  --color-sentiment-negative: #C42B26;
+  --color-sentiment-unavailable: #636E7F;
 
-  --color-chart-primary: #2563EB;
-  --color-chart-secondary: #7C3AED;
-  --color-chart-tertiary: #0891B2;
-  --color-chart-benchmark: #64748B;
-  --color-chart-buy: #15803D;
-  --color-chart-hold: #B45309;
-  --color-chart-sell: #B91C1C;
-  --color-chart-grid: #E2E8F0;
-  --color-chart-axis: #64748B;
+  /* Charts */
+  --color-chart-primary: #2453D6;
+  --color-chart-secondary: #7442D8;
+  --color-chart-tertiary: #0A87A0;
+  --color-chart-benchmark: #6B7585;
+  --color-chart-buy: #0B7D47;
+  --color-chart-hold: #A35F00;
+  --color-chart-sell: #C42B26;
+  --color-chart-up: #0E9F5A;
+  --color-chart-down: #D63A33;
+  --color-chart-grid: #E8ECF1;
+  --color-chart-axis: #636E7F;
   --color-chart-tooltip: #FFFFFF;
+  --color-chart-crosshair: #9AA4B2;
 
-  --color-overlay-scrim: rgba(15, 23, 42, 0.48);
+  --color-overlay-scrim: rgba(15, 23, 42, 0.45);
 
   /* Typography */
   --font-family-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-size-xs: 0.75rem; /* 12px */
-  --font-size-sm: 0.875rem; /* 14px */
-  --font-size-md: 1rem; /* 16px */
-  --font-size-lg: 1.125rem; /* 18px */
-  --font-size-xl: 1.25rem; /* 20px */
-  --font-size-2xl: 1.5rem; /* 24px */
-  --font-size-3xl: 1.875rem; /* 30px */
-  
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 1.875rem;
+
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
@@ -99,10 +124,11 @@
   --border-width-default: 1px;
   --border-width-strong: 2px;
 
-  /* Elevation (using shadows) */
-  --elevation-subtle: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --elevation-default: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
-  --elevation-elevated: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  /* Elevation */
+  --elevation-subtle: 0 1px 2px 0 rgba(15, 23, 42, 0.06);
+  --elevation-default: 0 1px 3px 0 rgba(15, 23, 42, 0.08), 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+  --elevation-elevated: 0 6px 16px -4px rgba(15, 23, 42, 0.12), 0 2px 4px -1px rgba(15, 23, 42, 0.06);
+  --elevation-overlay: 0 24px 48px -12px rgba(15, 23, 42, 0.28), 0 4px 12px rgba(15, 23, 42, 0.08);
 
   /* Motion */
   --motion-fast: 120ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -116,18 +142,18 @@
   --layout-page-gutter: 32px;
   --layout-mobile-gutter: 16px;
 
-  /* --- Legacy Compatibility Aliases --- */
+  /* --- Legacy compatibility aliases (older stylesheets use these names) --- */
   --bg-primary: var(--color-background-primary);
   --surface-primary: var(--color-surface-default);
   --surface-secondary: var(--color-surface-subtle);
-  --surface-hover: var(--color-surface-elevated);
+  --surface-hover: var(--color-surface-hover);
   --border-primary: var(--color-border-default);
   --border-secondary: var(--color-border-subtle);
   --text-primary: var(--color-text-primary);
   --text-secondary: var(--color-text-secondary);
   --text-muted: var(--color-text-muted);
-  --positive: var(--color-signal-buy);
-  --negative: var(--color-signal-sell);
+  --positive: var(--color-up);
+  --negative: var(--color-down);
   --warning: var(--color-signal-hold);
   --accent: var(--color-interaction-primary);
   --accent-hover: var(--color-interaction-primary-hover);
@@ -144,70 +170,84 @@
   --weight-bold: var(--font-weight-bold);
   --space-7: var(--space-10);
   --sidebar-width: var(--layout-sidebar-width);
-  --header-height: 4rem; /* kept for legacy */
+  --header-height: 4rem;
   --page-padding: var(--layout-page-gutter);
   --transition-fast: var(--motion-fast);
-  --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.36);
+  --focus-ring: 0 0 0 3px rgba(36, 83, 214, 0.32);
 }
 
 [data-theme="dark"] {
-  /* Semantic Colors - Dark Theme */
-  --color-background-primary: #0F141A;
-  --color-background-secondary: #151B23;
+  color-scheme: dark;
 
-  --color-surface-default: #18202A;
-  --color-surface-subtle: #141B23;
-  --color-surface-elevated: #1D2631;
+  --color-background-primary: #0A0E13;
+  --color-background-secondary: #0F141A;
+  --color-surface-default: #121820;
+  --color-surface-subtle: #0F151C;
+  --color-surface-elevated: #18202A;
+  --color-surface-hover: #1A2330;
+  --color-surface-sunken: #0C1117;
 
-  --color-border-default: #303A46;
-  --color-border-subtle: #252E39;
+  --color-border-default: #252F3B;
+  --color-border-subtle: #1C2530;
+  --color-border-strong: #364250;
 
-  --color-text-primary: #F1F5F9;
-  --color-text-secondary: #B6C0CC;
-  --color-text-muted: #8995A3;
-  --color-text-disabled: #5E6976;
+  --color-text-primary: #E9EEF4;
+  --color-text-secondary: #AAB5C3;
+  --color-text-muted: #7F8B9B;
+  --color-text-disabled: #4D5866;
+  --color-text-on-accent: #0A0E13;
 
-  --color-link-default: #60A5FA;
+  --color-link-default: #7FA0FF;
 
-  --color-interaction-primary: #60A5FA;
-  --color-interaction-primary-hover: #93C5FD;
-  --color-interaction-primary-active: #BFDBFE;
-  --color-interaction-secondary: #18202A;
-  --color-interaction-selected: #1E3A5F;
-  --color-interaction-focus: #60A5FA;
-  --color-interaction-disabled: #27313C;
+  --color-interaction-primary: #7FA0FF;
+  --color-interaction-primary-hover: #9DB6FF;
+  --color-interaction-primary-active: #BCCDFF;
+  --color-interaction-secondary: #121820;
+  --color-interaction-selected: #1A2645;
+  --color-interaction-focus: #7FA0FF;
+  --color-interaction-disabled: #232C37;
 
-  --color-signal-buy: #4ADE80;
-  --color-signal-hold: #FBBF24;
-  --color-signal-sell: #F87171;
+  --color-signal-buy: #3DCB82;
+  --color-signal-hold: #F0B44C;
+  --color-signal-sell: #F2665E;
+  --color-up: #3DCB82;
+  --color-down: #F2665E;
+  --color-flat: #7F8B9B;
 
-  --color-status-success: #4ADE80;
-  --color-status-warning: #FBBF24;
-  --color-status-error: #F87171;
-  --color-status-info: #60A5FA;
-  --color-status-pending: #A78BFA;
-  --color-status-demo: #94A3B8;
-  --color-status-stale: #FBBF24;
-  --color-status-unavailable: #8995A3;
+  --color-status-success: #3DCB82;
+  --color-status-warning: #F0B44C;
+  --color-status-error: #F2665E;
+  --color-status-info: #7FA0FF;
+  --color-status-pending: #B096FF;
+  --color-status-demo: #96A2B2;
+  --color-status-stale: #F0B44C;
+  --color-status-unavailable: #7F8B9B;
 
-  --color-sentiment-positive: #4ADE80;
-  --color-sentiment-neutral: #94A3B8;
-  --color-sentiment-negative: #F87171;
-  --color-sentiment-unavailable: #8995A3;
+  --color-sentiment-positive: #3DCB82;
+  --color-sentiment-neutral: #96A2B2;
+  --color-sentiment-negative: #F2665E;
+  --color-sentiment-unavailable: #7F8B9B;
 
-  --color-chart-primary: #60A5FA;
-  --color-chart-secondary: #A78BFA;
-  --color-chart-tertiary: #22D3EE;
-  --color-chart-benchmark: #94A3B8;
-  --color-chart-buy: #4ADE80;
-  --color-chart-hold: #FBBF24;
-  --color-chart-sell: #F87171;
-  --color-chart-grid: #2A3440;
-  --color-chart-axis: #94A3B8;
-  --color-chart-tooltip: #1D2631;
+  --color-chart-primary: #7FA0FF;
+  --color-chart-secondary: #B096FF;
+  --color-chart-tertiary: #3CC4DA;
+  --color-chart-benchmark: #8E9AAA;
+  --color-chart-buy: #3DCB82;
+  --color-chart-hold: #F0B44C;
+  --color-chart-sell: #F2665E;
+  --color-chart-up: #2FB874;
+  --color-chart-down: #EE5A52;
+  --color-chart-grid: #1B232D;
+  --color-chart-axis: #7F8B9B;
+  --color-chart-tooltip: #18202A;
+  --color-chart-crosshair: #4F5B6A;
 
-  --color-overlay-scrim: rgba(0, 0, 0, 0.60);
+  --color-overlay-scrim: rgba(0, 0, 0, 0.62);
 
-  /* Legacy focus ring for dark mode */
-  --focus-ring: 0 0 0 3px rgba(96, 165, 250, 0.36);
+  --elevation-subtle: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --elevation-default: 0 1px 3px 0 rgba(0, 0, 0, 0.45);
+  --elevation-elevated: 0 8px 20px -6px rgba(0, 0, 0, 0.55);
+  --elevation-overlay: 0 24px 56px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.04);
+
+  --focus-ring: 0 0 0 3px rgba(127, 160, 255, 0.35);
 }

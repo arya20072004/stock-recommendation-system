@@ -1,0 +1,30 @@
+.advisor-workspace { display: flex; flex-direction: column; gap: var(--space-6); max-width: 80rem; margin: 0 auto; width: 100%; }
+.advisor-layout { display: grid; grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+
+.advisor-form { display: grid; gap: var(--space-4); }
+.advisor-field { display: grid; gap: var(--space-1); }
+.advisor-field > span, .advisor-profiles legend { font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.advisor-field input { height: 2.5rem; padding: 0 var(--space-3); color: var(--color-text-primary); background: var(--color-surface-subtle); border: 1px solid var(--color-border-default); border-radius: var(--radius-md); font: inherit; color-scheme: light dark; }
+.advisor-field input:focus-visible { outline: none; border-color: var(--color-interaction-focus); box-shadow: var(--focus-ring); background: var(--color-surface-default); }
+
+.advisor-profiles { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: 0; }
+.advisor-profiles legend { margin-bottom: var(--space-2); }
+.advisor-profile { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3); border: 1px solid var(--color-border-default); border-radius: var(--radius-md); cursor: pointer; }
+.advisor-profile--active { border-color: var(--color-interaction-focus); background: var(--color-surface-subtle); }
+.advisor-profile input { margin-top: 0.2rem; }
+.advisor-profile span { display: grid; gap: 2px; }
+.advisor-profile small { color: var(--color-text-muted); font-size: var(--text-xs); line-height: 1.4; }
+.advisor-note { margin: 0; font-size: var(--text-xs); color: var(--color-text-muted); }
+
+.advisor-placeholder h2 { margin: 0 0 var(--space-3); font-size: var(--text-lg); }
+.advisor-placeholder ul { margin: 0 0 var(--space-3); padding-left: 1.1rem; display: grid; gap: var(--space-2); color: var(--color-text-secondary); font-size: var(--text-sm); }
+.advisor-placeholder p { margin: 0; font-size: var(--text-sm); color: var(--color-text-secondary); }
+
+
+
+
+
+
+@media (max-width: 900px) {
+  .advisor-layout { grid-template-columns: 1fr; }
+}
