@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { ArrowDownRight, ArrowLeft, ArrowUpRight, Star, ExternalLink, Newspaper, History, BrainCircuit } from 'lucide-react'
+import { ArrowDownRight, ArrowLeft, ArrowUpRight, Star, Newspaper, History, BrainCircuit } from 'lucide-react'
 import { Badge } from '../components/common/Badge'
 import { Button } from '../components/common/Button'
 import { Card } from '../components/common/Card'

@@ -214,6 +214,10 @@ pytest -q tests/test_canonical_schema.py tests/test_old_pipeline_rejection.py te
 ```
 This targeted safety suite currently passes (`15 passed, 1 warning` for pandas Copy-on-Write deprecation).
 
+Web app (from `frontend/`): `npm run lint` (oxlint) and `npm run budget`, which builds and checks gzipped sizes
+against `scripts/check-budget.mjs`: entry JS 110 KB, entry CSS 12 KB, stock page 80 KB, the legacy Recharts
+chunk 110 KB, any other chunk 15 KB. On 2026-11-27 they were 92.5, 7.7, 68.3 and 95.6 KB.
+
 ## Daily Operations
 The standard daily operational workflow is:
 1. Wait for completed market session/data availability.

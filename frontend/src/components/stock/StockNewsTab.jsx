@@ -18,7 +18,7 @@ export function StockNewsTab({ news, isLoading, isError, row }) {
   const watched = useMemo(() => new Set(mine.watched), [mine.watched])
   const [event, setEvent] = useState('')
 
-  const stories = news?.data ?? []
+  const stories = useMemo(() => news?.data ?? [], [news])
   const counts = useMemo(() => {
     const c = {}
     for (const s of stories) for (const e of s.events) c[e] = (c[e] ?? 0) + 1
