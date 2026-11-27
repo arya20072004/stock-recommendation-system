@@ -46,7 +46,7 @@ function formatDate(isoString) {
       day: 'numeric',
       year: 'numeric'
     }).format(d)
-  } catch (e) {
+  } catch {
     return '—'
   }
 }

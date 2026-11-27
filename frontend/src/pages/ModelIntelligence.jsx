@@ -1,5 +1,4 @@
 import { useState, useEffect, useMemo } from 'react'
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Cell } from 'recharts'
 import { Settings, BarChart3, Binary, BrainCircuit } from 'lucide-react'
 import { PageHeader } from '../components/layout/PageHeader'
 import { Card } from '../components/common/Card'
@@ -76,7 +75,6 @@ export function ModelIntelligence() {
     if (!intelligence?.distributions?.test_predictions) return null
     const testDist = intelligence.distributions.test_predictions
     
-    // We map to CSS variable strings. Recharts fill attribute supports CSS variables in modern browsers.
     return [
       { name: 'SELL', Test: testDist['SELL'] || 0, color: 'var(--color-signal-sell)' },
       { name: 'HOLD', Test: testDist['HOLD'] || 0, color: 'var(--color-signal-hold)' },
@@ -251,24 +249,20 @@ export function ModelIntelligence() {
           <Card className="model-card">
             <h2 className="model-card-title"><BrainCircuit size={18} /> Test Prediction Distribution</h2>
             {distributionData ? (
-              <div style={{ height: 250, width: '100%', marginTop: 'var(--space-4)' }}>
-                <ResponsiveContainer>
-                  <BarChart data={distributionData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border-default)" vertical={false} />
-                    <XAxis dataKey="name" stroke="var(--text-secondary)" fontSize={12} tickLine={false} axisLine={false} />
-                    <YAxis stroke="var(--text-secondary)" fontSize={12} tickLine={false} axisLine={false} />
-                    <Tooltip 
-                      contentStyle={{ backgroundColor: 'var(--surface-secondary)', borderColor: 'var(--border-default)', borderRadius: 'var(--radius-md)' }}
-                      itemStyle={{ color: 'var(--text-primary)' }}
-                      formatter={(value, name) => [value, `Prediction Count`]}
-                    />
-                    <Bar dataKey="Test" radius={[4, 4, 0, 0]}>
-                      {distributionData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
+              <div className="feature-bars distribution-bars" role="list" aria-label="Test predictions by class">
+                {distributionData.map((d) => {
+                  const total = distributionData.reduce((sum, x) => sum + x.Test, 0) || 1
+                  const max = Math.max(...distributionData.map(x => x.Test)) || 1
+                  return (
+                    <div className="feature-bar-item" key={d.name} role="listitem">
+                      <div className="feature-label">{d.name}</div>
+                      <div className="feature-bar-track">
+                        <div className="feature-bar-fill" style={{ width: `${(d.Test / max) * 100}%`, background: d.color }}></div>
+                      </div>
+                      <div className="feature-value">{d.Test} <span className="distribution-share">({Math.round((d.Test / total) * 100)}%)</span></div>
+                    </div>
+                  )
+                })}
               </div>
             ) : (
               <UnavailableState title="Distribution Unavailable" description="Test prediction distribution is unavailable." />

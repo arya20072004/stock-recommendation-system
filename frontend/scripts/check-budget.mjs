@@ -12,7 +12,6 @@ const BUDGETS = [
   { name: 'entry JS (every page)', match: /^index-.*\.js$/, max: 110 * KB },
   { name: 'entry CSS (every page)', match: /^index-.*\.css$/, max: 12 * KB },
   { name: 'stock page (chart library)', match: /^StockPage-.*\.js$/, max: 80 * KB },
-  { name: 'legacy research charts (Recharts)', match: /^CartesianChart-.*\.js$/, max: 110 * KB },
 ]
 const OTHER_CHUNK_MAX = 15 * KB   // any other lazy page or component chunk
 

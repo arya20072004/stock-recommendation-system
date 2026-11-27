@@ -1,6 +1,6 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { ArrowDownRight, ArrowLeft, ArrowUpRight, Star, Newspaper, History, BrainCircuit } from 'lucide-react'
+import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, CandlestickChart, ExternalLink, Star, Newspaper, History, BrainCircuit } from 'lucide-react'
 import { Badge } from '../components/common/Badge'
 import { Button } from '../components/common/Button'
 import { Card } from '../components/common/Card'
@@ -11,7 +11,6 @@ import { UnavailableState } from '../components/common/UnavailableState'
 import { ConfidenceBar } from '../components/recommendations/ConfidenceBar'
 // SignalIndicator already imported from common
 import { RiskBadge } from '../components/recommendations/RiskBadge'
-import { TradingViewAdvancedChart } from '../components/tradingview/TradingViewAdvancedChart'
 import { SentimentIndicator } from '../components/common/SentimentIndicator'
 import { DataTable } from '../components/common/DataTable'
 import { MobileDataCard } from '../components/common/MobileDataCard'
@@ -26,10 +25,8 @@ import { InvestorCallCard } from '../components/calls/InvestorCallCard'
 import { StockKeyStats, StockSnapshotHeader } from '../components/stocks/StockSnapshotSummary'
 import { useStockRow } from '../hooks/useMarket'
 import { directionForValue, formatCurrency, formatPercent, formatSectorName } from '../utils/formatters'
-import '../components/tradingview/tradingview.css'
 import './stock-details.css'
 
-const PriceChart = lazy(() => import('../components/charts/PriceChart').then(m => ({ default: m.PriceChart })))
 
 const signalTones = { BUY: 'positive', HOLD: 'warning', SELL: 'negative', UNCERTAIN: 'neutral' }
 
@@ -38,7 +35,7 @@ function formatDate(isoString) {
   try {
     const d = new Date(isoString)
     return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(d)
-  } catch (e) {
+  } catch {
     return '—'
   }
 }
@@ -53,11 +50,8 @@ export function StockDetails() {
 
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [range, setRange] = useState('1Y')
-  const [chartLoading, setChartLoading] = useState(false)
   const [error, setError] = useState(null)
   const [notFound, setNotFound] = useState(false)
-  const [chartMode, setChartMode] = useState('stockintel') // 'stockintel' | 'tradingview'
 
   const { isInWatchlist, toggleWatchlist } = useWatchlist()
   const saved = isInWatchlist(decodedTicker)
@@ -77,10 +71,7 @@ export function StockDetails() {
         setError(null)
         setNotFound(false)
         const res = await fetchStockDetails(decodedTicker, '1Y')
-        if (active) {
-          setData(res)
-          setRange('1Y')
-        }
+        if (active) setData(res)
       } catch (err) {
         if (active) {
           if (err.status === 404) setNotFound(true)
@@ -118,20 +109,6 @@ export function StockDetails() {
 
     return () => { active = false }
   }, [decodedTicker])
-
-  const handleRangeChange = async (newRange) => {
-    if (newRange === range) return
-    try {
-      setChartLoading(true)
-      const res = await fetchStockDetails(decodedTicker, newRange)
-      setData(res)
-      setRange(newRange)
-    } catch (err) {
-      console.error('Failed to change range', err)
-    } finally {
-      setChartLoading(false)
-    }
-  }
 
   const goBack = () => {
     if (window.history.length > 1) {
@@ -195,7 +172,7 @@ export function StockDetails() {
 
   if (!data) return null
 
-  const { company, market, prediction, chartData } = data
+  const { company, market, prediction } = data
   const direction = directionForValue(market.day_change_pct)
   const MovementIcon = direction === 'negative' ? ArrowDownRight : ArrowUpRight
 
@@ -270,36 +247,15 @@ export function StockDetails() {
             )}
           </section>
 
-          {/* ── Chart ── */}
-          <section aria-labelledby="chart-heading">
-            <div className="section-heading">
-              <h2 id="chart-heading">Price chart</h2>
-              <div className="chart-mode-toggle" role="radiogroup" aria-label="Chart data source">
-                <button
-                  type="button"
-                  className={`chart-mode-toggle__btn ${chartMode === 'stockintel' ? 'chart-mode-toggle__btn--active' : ''}`}
-                  onClick={() => setChartMode('stockintel')}
-                  role="radio"
-                  aria-checked={chartMode === 'stockintel'}
-                >StockIntel Data</button>
-                <button
-                  type="button"
-                  className={`chart-mode-toggle__btn ${chartMode === 'tradingview' ? 'chart-mode-toggle__btn--active' : ''}`}
-                  onClick={() => setChartMode('tradingview')}
-                  role="radio"
-                  aria-checked={chartMode === 'tradingview'}
-                >TradingView</button>
-              </div>
+          {/* ── Chart: the stock page draws it (candles, volume, call levels) ── */}
+          <Card className="legacy-chart-link">
+            <CandlestickChart size={22} aria-hidden="true" />
+            <div>
+              <h2>Price chart</h2>
+              <p>The chart, with candles, volume, the Investor call's stop-loss and target, and financials, is on the stock page.</p>
             </div>
-
-            {chartMode === 'stockintel' ? (
-              <Suspense fallback={<LoadingState label="Loading price chart" />}>
-                <PriceChart chartData={chartData} range={range} onRangeChange={handleRangeChange} loading={chartLoading} direction={direction} />
-              </Suspense>
-            ) : (
-              <TradingViewAdvancedChart ticker={decodedTicker} />
-            )}
-          </section>
+            <Link className="section-link" to={`/stocks/${encodeURIComponent(decodedTicker.replace(/\.NS$/, ''))}`}>Open the stock page<ArrowRight size={14} aria-hidden="true" /></Link>
+          </Card>
         </div>
 
         <div className="details-sidebar">
@@ -456,7 +412,7 @@ export function StockDetails() {
           <h2 id="news-heading" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <Newspaper size={18} /> Related News
           </h2>
-          <Link to={`/news?ticker=${decodedTicker}`} className="view-all-link">View all</Link>
+          <Link to={`/stocks/${encodeURIComponent(decodedTicker.replace(/\.NS$/, ''))}?tab=news`} className="view-all-link">All news on this stock</Link>
         </div>
         
         {news.loading ? (
@@ -471,7 +427,9 @@ export function StockDetails() {
                   <SentimentIndicator sentiment={item.sentiment} />
                   <time dateTime={item.published_at}>{formatDate(item.published_at)}</time>
                 </div>
-                <Link to={`/news/${item.id}`}><h3>{item.headline}</h3></Link>
+                {item.url
+                  ? <a href={item.url} target="_blank" rel="noopener noreferrer"><h3>{item.headline} <ExternalLink size={13} aria-hidden="true" /></h3></a>
+                  : <h3>{item.headline}</h3>}
                 <div className="stock-news-item__source">Source: {item.source}</div>
               </Card>
             ))}

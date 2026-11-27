@@ -92,21 +92,11 @@
     display: flex;
     flex-direction: column;
   }
-  .details-main > section[aria-labelledby="chart-heading"] {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-  }
-  /* Target the inner section produced by PriceChart */
-  .details-main > section[aria-labelledby="chart-heading"] > section[aria-labelledby="price-chart-heading"] {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-  }
-  .details-main .price-chart-card,
-  .details-main .tv-chart-wrapper {
-    flex: 1;
-    height: auto !important;
-    min-height: 22rem;
-  }
 }
+
+/* The legacy page points to the stock page's chart instead of drawing its own. */
+.legacy-chart-link { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); }
+.legacy-chart-link > svg { flex-shrink: 0; color: var(--color-interaction-primary); }
+.legacy-chart-link > div { flex: 1 1 16rem; min-width: 0; }
+.legacy-chart-link h2 { margin: 0; font-size: var(--text-base); font-weight: var(--weight-semibold); }
+.legacy-chart-link p { margin: 0.25rem 0 0; color: var(--color-text-muted); font-size: var(--text-sm); }
