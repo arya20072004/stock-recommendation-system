@@ -1,0 +1,47 @@
+@echo off
+rem Windows Task Scheduler entry point (weekdays 21:30 IST).
+rem   1. src\pipeline\daily.py  - production data collection, settlement, predictions
+rem   2. scripts\calls.py run   - Investor-mode BUY/HOLD/SELL calls for the next session (+ settle old calls)
+rem   3. scripts\run_shadow.py  - shadow tracking of research candidates (reads the data step 1 stored)
+rem   4. scripts\market.py nightly - web-app market data: per-stock prices, indices, fundamentals, snapshot, news
+rem All steps write to one log in logs\shadow\. Each step runs even if an earlier one fails.
+rem
+rem daily.py exit codes: 0 success, 2 degraded, 3 blocked (holiday / not yet published), 1 failed.
+rem calls.py exit codes: 0 called / already called, 4 NSE data not yet published (no calls stored), 1 error.
+rem Task result = first problem found: 0 all fine (incl. holiday block), 1 daily failed, 2 daily degraded,
+rem               20+N calls step returned N, 10+N shadow returned N, 30+N market step returned N
+rem               (market: 1 = prices/snapshot failed, 5 = an optional source failed).
+cd /d "%~dp0.."
+if not exist "logs\shadow" mkdir "logs\shadow"
+for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd_HHmm"') do set TS=%%i
+set LOG=logs\shadow\shadow_%TS%.log
+set PYTHONIOENCODING=utf-8
+
+echo ==== daily pipeline %TS% ==== >> "%LOG%"
+".venv\Scripts\python.exe" -m src.pipeline.daily >> "%LOG%" 2>&1
+set DAILY_RC=%ERRORLEVEL%
+echo daily pipeline exit code %DAILY_RC% >> "%LOG%"
+
+echo ==== investor calls %TS% ==== >> "%LOG%"
+".venv\Scripts\python.exe" scripts\calls.py run >> "%LOG%" 2>&1
+set CALLS_RC=%ERRORLEVEL%
+echo calls exit code %CALLS_RC% >> "%LOG%"
+
+echo ==== shadow run %TS% ==== >> "%LOG%"
+".venv\Scripts\python.exe" scripts\run_shadow.py >> "%LOG%" 2>&1
+set SHADOW_RC=%ERRORLEVEL%
+echo shadow exit code %SHADOW_RC% >> "%LOG%"
+
+echo ==== market data %TS% ==== >> "%LOG%"
+".venv\Scripts\python.exe" scripts\market.py nightly >> "%LOG%" 2>&1
+set MARKET_RC=%ERRORLEVEL%
+echo market exit code %MARKET_RC% >> "%LOG%"
+
+set /a RC=0
+if "%DAILY_RC%"=="1" set /a RC=1
+if "%DAILY_RC%"=="2" set /a RC=2
+if "%RC%"=="0" if not "%CALLS_RC%"=="0" set /a RC=20+%CALLS_RC%
+if "%RC%"=="0" if not "%SHADOW_RC%"=="0" set /a RC=10+%SHADOW_RC%
+if "%RC%"=="0" if not "%MARKET_RC%"=="0" set /a RC=30+%MARKET_RC%
+echo task result %RC% >> "%LOG%"
+exit /b %RC%
