@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom'
 import { AppLayout } from './components/layout/AppLayout'
 import { Dashboard } from './pages/Dashboard'
-import { NotFoundPage, PlaceholderPage } from './pages/PlaceholderPage'
+import { NotFoundPage } from './pages/NotFoundPage'
 import { LoadingState } from './components/common/LoadingState'
 
 // Every page except the dashboard loads on demand, so the first visit downloads only what it shows.
@@ -20,15 +20,6 @@ const TradeCalls = lazy(() => import('./pages/TradeCalls').then(m => ({ default:
 const Positions = lazy(() => import('./pages/Positions').then(m => ({ default: m.Positions })))
 const PositionAdvisor = lazy(() => import('./pages/PositionAdvisor').then(m => ({ default: m.PositionAdvisor })))
 const ModelIntelligence = lazy(() => import('./pages/ModelIntelligence').then(m => ({ default: m.ModelIntelligence })))
-
-const pages = {
-  settings: {
-    title: 'Settings',
-    description: 'Application settings will be implemented in a later phase.',
-  },
-}
-
-const placeholder = (page) => <PlaceholderPage {...page} />
 
 /** Old article links (/news/<id>) open the article in the reader on the news page. */
 function NewsArticleRedirect() {
@@ -66,7 +57,6 @@ export default function App() {
           <Route path="/predictions/:id" element={<SuspenseWrapper><PredictionDetail /></SuspenseWrapper>} />
           <Route path="/model" element={<SuspenseWrapper><ModelIntelligence /></SuspenseWrapper>} />
           <Route path="/portfolio" element={<Navigate to="/positions" replace />} />
-          <Route path="/settings" element={placeholder(pages.settings)} />
           <Route path="/not-found" element={<NotFoundPage />} />
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route path="*" element={<Navigate to="/not-found" replace />} />

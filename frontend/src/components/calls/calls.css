@@ -50,28 +50,9 @@
 }
 
 /* Local helpers (not defined globally in the app). */
-.calls-mobile .metric-label { display: block; font-size: var(--text-xs); color: var(--color-text-muted); }
-.calls-mobile .full-width, .advisor-form .full-width { width: 100%; }
+.advisor-form .full-width { width: 100%; }
 
-/* Dashboard preview of top BUY calls. */
-.investor-preview { padding: 0; overflow: hidden; }
-.investor-preview__list { margin: 0; padding: 0; list-style: none; }
-.investor-preview__list li { display: grid; grid-template-columns: minmax(8rem, 1.4fr) 1fr 1.3fr 1.3fr 1fr auto; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border-subtle); font-size: var(--text-sm); }
-.investor-preview__list li:last-child { border-bottom: 0; }
-.investor-preview__stock { display: grid; gap: 1px; color: inherit; text-decoration: none; min-width: 0; }
-.investor-preview__stock strong { color: var(--color-text-primary); }
-.investor-preview__stock span { font-size: var(--text-xs); color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.investor-preview__chance { font-size: var(--text-xs); color: var(--color-text-muted); }
-
-@media (max-width: 768px) {
-  .investor-preview__list li { grid-template-columns: 1fr auto; }
-  .investor-preview__list li > :nth-child(n+3):not(:last-child) { display: none; }
-}
-
-.calls-table-card .badge, .investor-preview .badge { white-space: nowrap; }
 .advice-metrics .level-value > .mono:first-child { font-weight: var(--weight-semibold); color: var(--color-text-primary); font-size: var(--text-base); }
-.calls-mobile .mobile-data-card__metrics { flex-wrap: wrap; row-gap: var(--space-3); }
-.calls-mobile .mobile-data-card__footer { flex-wrap: wrap; }
 
 /* "What changed" panel */
 .calls-changes { display: grid; gap: var(--space-3); }
