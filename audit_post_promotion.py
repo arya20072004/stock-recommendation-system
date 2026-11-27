@@ -1,4 +1,5 @@
 import os
+PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 import sys
 import json
 import csv
@@ -6,11 +7,11 @@ import hashlib
 import glob
 from pymongo import MongoClient
 
-BASE_DIR = "c:/Users/aryab/Coding/stock_recommendations/experiments/stock_pcr/selection_policy"
+BASE_DIR = os.path.join(PROJECT_ROOT, "experiments", "stock_pcr", "selection_policy")
 OUTPUT_DIR = os.path.join(BASE_DIR, "post_promotion_integrity_audit")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-sys.path.append("c:/Users/aryab/Coding/stock_recommendations")
+sys.path.append(PROJECT_ROOT)
 from src.data.nifty50 import TICKERS
 
 def hash_string_sha256(s: str) -> str:
@@ -25,7 +26,7 @@ def hash_file_sha256(filepath: str, truncate_to: int = 64) -> str:
 
 def get_db():
     from dotenv import load_dotenv
-    load_dotenv("c:/Users/aryab/Coding/stock_recommendations/.env")
+    load_dotenv(os.path.join(PROJECT_ROOT, ".env"))
     MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
     return MongoClient(MONGO_URI)["stock_market_db"]
 
@@ -88,7 +89,7 @@ for ticker in TICKERS:
     version = active_rec.get("version")
     
     # Check Manifest
-    manifest_path = os.path.join("c:/Users/aryab/Coding/stock_recommendations/saved_models", f"{ticker}_active.json")
+    manifest_path = os.path.join(os.path.join(PROJECT_ROOT, "saved_models"), f"{ticker}_active.json")
     if not os.path.exists(manifest_path):
         audit_failures.append(f"Missing manifest for {ticker}")
         manifests_consistent = False
@@ -102,8 +103,8 @@ for ticker in TICKERS:
             manifests_consistent = False
             
     # Check Artifacts
-    m_path = os.path.join("c:/Users/aryab/Coding/stock_recommendations/saved_models", f"model_{ticker}_{version}.joblib")
-    f_path = os.path.join("c:/Users/aryab/Coding/stock_recommendations/saved_features", f"features_{ticker}_{version}.json")
+    m_path = os.path.join(os.path.join(PROJECT_ROOT, "saved_models"), f"model_{ticker}_{version}.joblib")
+    f_path = os.path.join(os.path.join(PROJECT_ROOT, "saved_features"), f"features_{ticker}_{version}.json")
     
     if not os.path.exists(m_path) or not os.path.exists(f_path):
         audit_failures.append(f"Missing artifacts for {ticker}")
@@ -140,7 +141,7 @@ for target in promoted_targets:
         audit_failures.append(f"Promotion exactness failed for {ticker}")
 
 # PHASE 10 — MANIFEST FILESYSTEM AUDIT
-tmp_manifests = glob.glob("c:/Users/aryab/Coding/stock_recommendations/saved_models/*.tmp")
+tmp_manifests = glob.glob(os.path.join(PROJECT_ROOT, "saved_models", "*.tmp"))
 if tmp_manifests:
     audit_failures.append("Orphaned .tmp manifests found")
 

@@ -1,12 +1,13 @@
 import os
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import sys
 from datetime import datetime, timezone
 import pandas as pd
 from pymongo import MongoClient
 from dotenv import load_dotenv
 
-sys.path.insert(0, r"c:\Users\aryab\Coding\stock_recommendations")
-load_dotenv(r"c:\Users\aryab\Coding\stock_recommendations\.env")
+sys.path.insert(0, PROJECT_ROOT)
+load_dotenv(os.path.join(PROJECT_ROOT, ".env"))
 
 mongo_uri = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
 client = MongoClient(mongo_uri)
@@ -138,7 +139,7 @@ print(f"Current hash: {r_hashes.get(expected_hash, 0)}")
 
 # 21. MANIFESTS
 print("--- MANIFEST STATE ---")
-manifest_dir = r"c:\Users\aryab\Coding\stock_recommendations\saved_models"
+manifest_dir = os.path.join(PROJECT_ROOT, "saved_models")
 manifest_count = 0
 invalid_manifests = 0
 for t in TICKERS:

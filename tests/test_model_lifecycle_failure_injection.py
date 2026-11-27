@@ -1,4 +1,5 @@
 import os
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import sys
 import json
 import shutil
@@ -9,10 +10,10 @@ import csv
 from pymongo import MongoClient
 import traceback
 
-sys.path.append("c:/Users/aryab/Coding/stock_recommendations")
+sys.path.append(PROJECT_ROOT)
 import src.ml.model_registry as mr
 
-OUTPUT_DIR = "c:/Users/aryab/Coding/stock_recommendations/experiments/stock_pcr/selection_policy/lifecycle_hardening"
+OUTPUT_DIR = os.path.join(PROJECT_ROOT, "experiments", "stock_pcr", "selection_policy", "lifecycle_hardening")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 # ------------------------------------------------------------
@@ -30,7 +31,7 @@ mr.FEATURES_DIR = TEMP_FEATURES
 
 # Isolated DB
 from dotenv import load_dotenv
-load_dotenv("c:/Users/aryab/Coding/stock_recommendations/.env")
+load_dotenv(os.path.join(PROJECT_ROOT, ".env"))
 MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
 client = MongoClient(MONGO_URI)
 db = client["test_stock_market_db_isolated"]

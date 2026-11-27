@@ -1,4 +1,5 @@
 import os
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import sys
 import csv
 import json
@@ -11,7 +12,7 @@ from pymongo import MongoClient
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)
 
-sys.path.append("c:/Users/aryab/Coding/stock_recommendations")
+sys.path.append(PROJECT_ROOT)
 from src.data.nifty50 import TICKERS
 from src.ml.model_registry import promote_model
 from src.features.router import get_feature_pipeline_hash
@@ -28,7 +29,7 @@ def hash_string_sha256(s: str) -> str:
 
 def get_db():
     from dotenv import load_dotenv
-    load_dotenv("c:/Users/aryab/Coding/stock_recommendations/.env")
+    load_dotenv(os.path.join(PROJECT_ROOT, ".env"))
     MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
     return MongoClient(MONGO_URI)["stock_market_db"]
 
@@ -90,9 +91,9 @@ def main():
     parser.add_argument("--execute", action="store_true", help="Execute the promotion (DANGEROUS)")
     args = parser.parse_args()
 
-    BASE_DIR = "c:/Users/aryab/Coding/stock_recommendations/experiments/stock_pcr/selection_policy"
-    MODELS_DIR = "c:/Users/aryab/Coding/stock_recommendations/saved_models"
-    FEATURES_DIR = "c:/Users/aryab/Coding/stock_recommendations/saved_features"
+    BASE_DIR = os.path.join(PROJECT_ROOT, "experiments", "stock_pcr", "selection_policy")
+    MODELS_DIR = os.path.join(PROJECT_ROOT, "saved_models")
+    FEATURES_DIR = os.path.join(PROJECT_ROOT, "saved_features")
     
     # 1. Load Preregistration
     prereg_path = os.path.join(BASE_DIR, "preregistration.json")

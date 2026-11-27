@@ -1,9 +1,10 @@
 import os
+PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 import json
 import csv
 from pymongo import MongoClient
 
-OUTPUT_DIR = "c:/Users/aryab/Coding/stock_recommendations/experiments/stock_pcr/selection_policy/lifecycle_hardening"
+OUTPUT_DIR = os.path.join(PROJECT_ROOT, "experiments", "stock_pcr", "selection_policy", "lifecycle_hardening")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 # Isolated test output
@@ -13,7 +14,7 @@ with open(os.path.join(OUTPUT_DIR, "failure_injection_results.csv"), "r") as f:
 
 def get_db():
     from dotenv import load_dotenv
-    load_dotenv("c:/Users/aryab/Coding/stock_recommendations/.env")
+    load_dotenv(os.path.join(PROJECT_ROOT, ".env"))
     MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
     return MongoClient(MONGO_URI)["stock_market_db"]
 

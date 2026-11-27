@@ -1,4 +1,5 @@
 import os
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import sys
 import json
 from datetime import datetime, timezone
@@ -6,8 +7,8 @@ import pandas as pd
 from pymongo import MongoClient
 from dotenv import load_dotenv
 
-sys.path.insert(0, r"c:\Users\aryab\Coding\stock_recommendations")
-load_dotenv(r"c:\Users\aryab\Coding\stock_recommendations\.env")
+sys.path.insert(0, PROJECT_ROOT)
+load_dotenv(os.path.join(PROJECT_ROOT, ".env"))
 
 mongo_uri = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
 client = MongoClient(mongo_uri)
@@ -127,7 +128,7 @@ old_hash_reg = sum(v for k, v in r_hashes.items() if k != expected_hash and k)
 dup_tickers = len(active_models) - len(set(m.get('ticker') for m in active_models))
 
 # MANIFEST STATE
-manifest_dir = r"c:\Users\aryab\Coding\stock_recommendations\saved_models"
+manifest_dir = os.path.join(PROJECT_ROOT, "saved_models")
 missing_manifests = 0
 invalid_manifests = 0
 reg_mismatches = 0
@@ -151,8 +152,8 @@ import hashlib
 for m in active_models:
     t = m.get('ticker')
     v = m.get('version')
-    m_path = os.path.join(r"c:\Users\aryab\Coding\stock_recommendations\saved_models", f"model_{t}_{v}.joblib")
-    f_path = os.path.join(r"c:\Users\aryab\Coding\stock_recommendations\saved_features", f"features_{t}_{v}.json")
+    m_path = os.path.join(os.path.join(PROJECT_ROOT, "saved_models"), f"model_{t}_{v}.joblib")
+    f_path = os.path.join(os.path.join(PROJECT_ROOT, "saved_features"), f"features_{t}_{v}.json")
     if not os.path.exists(m_path) or not os.path.exists(f_path):
         missing_artifacts += 1
     # We could do full hash check here
@@ -287,5 +288,5 @@ FINAL VERDICT: PASS
 ============================================================
 """
 
-with open(r"c:\Users\aryab\Coding\stock_recommendations\scratch\audit_report.txt", "w") as f:
+with open(os.path.join(PROJECT_ROOT, "scratch", "audit_report.txt"), "w") as f:
     f.write(report)

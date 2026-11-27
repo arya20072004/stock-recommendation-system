@@ -1,4 +1,5 @@
 import os
+PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 import json
 import logging
 from datetime import datetime, timezone
@@ -9,13 +10,13 @@ import csv
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-MODELS_DIR = "c:/Users/aryab/Coding/stock_recommendations/saved_models"
-FEATURES_DIR = "c:/Users/aryab/Coding/stock_recommendations/saved_features"
-OUTPUT_DIR = "c:/Users/aryab/Coding/stock_recommendations/experiments/stock_pcr/lifecycle_candidate_audit"
+MODELS_DIR = os.path.join(PROJECT_ROOT, "saved_models")
+FEATURES_DIR = os.path.join(PROJECT_ROOT, "saved_features")
+OUTPUT_DIR = os.path.join(PROJECT_ROOT, "experiments", "stock_pcr", "lifecycle_candidate_audit")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 import sys
-sys.path.append("c:/Users/aryab/Coding/stock_recommendations")
+sys.path.append(PROJECT_ROOT)
 from src.data.nifty50 import TICKERS
 
 def hash_file_sha256(filepath: str, truncate_to: int = 64) -> str:
@@ -29,7 +30,7 @@ def hash_file_sha256(filepath: str, truncate_to: int = 64) -> str:
 
 def get_db():
     from dotenv import load_dotenv
-    load_dotenv("c:/Users/aryab/Coding/stock_recommendations/.env")
+    load_dotenv(os.path.join(PROJECT_ROOT, ".env"))
     MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
     client = MongoClient(MONGO_URI)
     return client["stock_market_db"]

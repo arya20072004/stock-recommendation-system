@@ -1,12 +1,13 @@
 import os
+PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 import json
 import csv
 from collections import Counter
 
-OUTPUT_DIR = "c:/Users/aryab/Coding/stock_recommendations/experiments/stock_pcr/selection_policy"
+OUTPUT_DIR = os.path.join(PROJECT_ROOT, "experiments", "stock_pcr", "selection_policy")
 
 import sys
-sys.path.append("c:/Users/aryab/Coding/stock_recommendations")
+sys.path.append(PROJECT_ROOT)
 from src.data.nifty50 import TICKERS
 
 def read_csv(filename):
@@ -174,7 +175,7 @@ def main():
 if __name__ == "__main__":
     main()
 '''
-with open("c:/Users/aryab/Coding/stock_recommendations/scripts/promote_canonical_candidates.py", "w") as f:
+with open(os.path.join(PROJECT_ROOT, "scripts", "promote_canonical_candidates.py"), "w") as f:
     f.write(promote_script)
 
 print("Done.")

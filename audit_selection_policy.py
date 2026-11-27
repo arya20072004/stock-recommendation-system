@@ -1,4 +1,5 @@
 import os
+PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 import json
 import logging
 from datetime import datetime, timezone
@@ -8,16 +9,16 @@ import csv
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-OUTPUT_DIR = "c:/Users/aryab/Coding/stock_recommendations/experiments/stock_pcr/selection_policy_audit"
+OUTPUT_DIR = os.path.join(PROJECT_ROOT, "experiments", "stock_pcr", "selection_policy_audit")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 import sys
-sys.path.append("c:/Users/aryab/Coding/stock_recommendations")
+sys.path.append(PROJECT_ROOT)
 from src.data.nifty50 import TICKERS
 
 def get_db():
     from dotenv import load_dotenv
-    load_dotenv("c:/Users/aryab/Coding/stock_recommendations/.env")
+    load_dotenv(os.path.join(PROJECT_ROOT, ".env"))
     MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
     client = MongoClient(MONGO_URI)
     return client["stock_market_db"]
@@ -30,8 +31,8 @@ active_count = sum(1 for r in all_records if r.get("status") == "ACTIVE")
 candidate_count = sum(1 for r in all_records if r.get("status") == "CANDIDATE")
 retired_count = sum(1 for r in all_records if r.get("status") == "RETIRED")
 
-MODELS_DIR = "c:/Users/aryab/Coding/stock_recommendations/saved_models"
-FEATURES_DIR = "c:/Users/aryab/Coding/stock_recommendations/saved_features"
+MODELS_DIR = os.path.join(PROJECT_ROOT, "saved_models")
+FEATURES_DIR = os.path.join(PROJECT_ROOT, "saved_features")
 model_artifacts = [f for f in os.listdir(MODELS_DIR) if f.startswith("model_") and f.endswith(".joblib")]
 feature_artifacts = [f for f in os.listdir(FEATURES_DIR) if f.startswith("features_") and f.endswith(".json")]
 active_manifests = [f for f in os.listdir(MODELS_DIR) if f.endswith("_active.json")]
