@@ -82,6 +82,130 @@ The repository uses a production preflight to ensure the active universe matches
 - Pipeline version mismatches
 - Stale model counts
 
+## Model Scorecard
+Every model change should be judged with the scorecard, not with a single test split:
+```powershell
+python scripts/run_scorecard.py --rebuild-panel   # first run / after feature-code changes
+python scripts/run_scorecard.py                   # reuse the cached panel
+python scripts/run_scorecard.py --live-only       # score the stored production predictions
+```
+It builds a pooled (date × ticker) panel with the production feature pipeline, runs every model
+through the same purged expanding walk-forward folds, and compares it with trivial baselines
+(per-ticker majority class, momentum/reversal rules). Besides accuracy it reports daily rank IC and
+the long-short spread versus the Nifty, with t-stats on non-overlapping windows. Reports are
+written to `artifacts/scorecard/runs/<timestamp>/report.md`.
+
+### Wide research universe
+`--universe wide` evaluates a point-in-time top-200 liquidity universe built from NSE's own daily
+archives (prices, delivery and F&O open interest for every listed stock since 2016), so the
+back-test includes stocks that later delisted and is free of survivorship bias:
+```powershell
+python -c "from src.scorecard.nse_archive import update_archive; update_archive('2016-01-01', '2099-01-01')"
+python scripts/run_scorecard.py --universe wide --rebuild-panel --suite wide --feature-ic --test-sessions 126
+```
+
+## Shadow Tracking
+Research candidates that pass the scorecard are tracked forward before they may go anywhere near
+production. Run once per trading day after `daily.py`:
+```powershell
+python scripts/run_shadow.py            # refresh data, settle matured predictions, predict newest session
+python scripts/run_shadow.py --report-only
+```
+Candidates are frozen in `src/shadow/candidates.py` (any change needs a new candidate id);
+predictions are appended to `saved_experiments/shadow/shadow_predictions.db`, isolated from production.
+
+## Trade Calls (Investor mode)
+BUY / HOLD / SELL calls for the point-in-time top-500 NSE stocks, each with a reference price,
+stop-loss (3×ATR), target (2× the stop distance) and a review date 60 sessions out. The recipe is the
+one validated by the trade scorecard (`scripts/run_trade_scorecard.py`); it is frozen in
+`src/calls/spec.py` and stored per spec hash, so a changed recipe starts a new track record.
+```powershell
+python scripts/calls.py run                 # nightly: make + store the next session's calls, settle old ones
+python scripts/calls.py show                # latest call sheet
+python scripts/calls.py stock TATAMOTORS    # one stock: call, plan, reasons
+python scripts/calls.py advise TATAMOTORS --price 950 --date 2026-09-12 [--profile patient]
+python scripts/calls.py record              # forward track record
+```
+Calls are written to `saved_experiments/calls/calls.db` (append-only) and `artifacts/calls/<date>/`.
+
+Web app (`frontend/`, React), recommendation-first:
+- **Dashboard** (`/dashboard`): index strip and Nifty 500 breadth, My Positions alerts, top BUY calls with their plans,
+  what changed since the previous call sheet, sector board, movers, watchlist and news on the stocks you hold or watch.
+- **Calls** (`/calls`; replaces the old Recommendations page, `/recommendations` redirects here): the call sheet joined
+  with market data, filters, the change list, the full call card and the forward track record.
+- **Screener** (`/screener`): every stock on the site with ready-made screens, call / sector / market-cap / technical /
+  fundamental filters, five column views, sorting and CSV export; the filters live in the URL so a screen can be shared.
+- **My Positions** (`/positions`) and **Position Advisor** (`/advisor`), see below.
+- **Stock page** (`/stocks/<SYMBOL>`): candlestick chart (TradingView Lightweight Charts, our NSE data) with the BUY plan's
+  entry/stop-loss/target lines (your own levels when you hold the stock) and call-change markers, the Investor call, and
+  tabs for Overview, Financials (quarterly, annual P&L, balance sheet, cash flow), Technicals (incl. F&O open interest and
+  put-call ratio), Peers, News and Call history. The original Nifty 50 model pages live under Research
+  (`/research/signals`, `/research/stocks/<TICKER>.NS`, `/predictions/history`, `/model`).
+
+Call endpoints (read-only, `src/calls/api.py`): `GET /api/calls`, `GET /api/calls/changes`, `GET /api/calls/stock/<symbol>`,
+`GET /api/calls/stock/<symbol>/history`, `GET /api/calls/track-record`, `POST /api/calls/advise`.
+Run `python app.py` and `npm run dev` in `frontend/`.
+
+## My Positions
+Holdings are stored server-side in `data/user/positions.db` (`POSITIONS_DB` overrides the path; there are no accounts,
+so do not expose the API publicly). Each open position gets the Position Advisor's plan built from your own buy price
+(stop 3x ATR at entry, target 2x that distance, review after 60 sessions) and one action: HOLD, BOOK PROFIT, EXIT,
+CONSIDER SELLING, SELL (TIME'S UP) or HOLD (RENEW PLAN). Advice is computed on request; the nightly market step stores
+each action so the site can flag the ones that changed since the previous session.
+```powershell
+python scripts/market.py positions     # review every open position now (also part of `market.py nightly`)
+```
+Endpoints (`src/positions/api.py`): `GET /api/positions`, `POST /api/positions`, `PATCH /api/positions/<id>`,
+`POST /api/positions/<id>/close`, `POST /api/positions/<id>/reopen`, `DELETE /api/positions/<id>`.
+
+## Market Data (web app, Nifty 500)
+Every page of the web app covers the Nifty 500 plus every stock with an Investor call (~616 stocks),
+built from public sources into `artifacts/market/` (`src/market/`):
+```powershell
+python scripts/market.py nightly          # all of the below (~3 min; run by the scheduled task)
+python scripts/market.py prices           # one split-adjusted price file per stock from the NSE archive
+python scripts/market.py indices          # NSE index closes (Nifty 50/500/Bank/sectors, India VIX)
+python scripts/market.py fundamentals --all   # Yahoo Finance fundamentals (~30 min for all; nightly does 120)
+python scripts/market.py snapshot         # the one-file market snapshot the site loads (~65 KB gzipped)
+python scripts/market.py news             # publisher RSS -> MongoDB `market_news` + FinBERT sentiment + story groups
+python scripts/market.py news --retag     # re-tag every stored article after the event rules change
+python scripts/market.py calendar         # NSE board-meeting calendar (results dates) + price reactions (~30 s)
+python scripts/market.py positions        # nightly review of My Positions (stores each action)
+python scripts/market.py status
+```
+Endpoints (`src/market/api.py`): `GET /api/market/snapshot` (gzipped, ETag), `/api/market/stock/<symbol>`,
+`/api/market/stock/<symbol>/prices?range=1M..MAX`, `/api/market/stock/<symbol>/fundamentals`,
+`/api/market/indices`, `/api/market/news`, `/api/market/status`. Market news is kept in its own collection so the
+legacy Nifty 50 model's sentiment inputs (`news_articles`) are unchanged. The position advisor reads the per-stock
+price files when they are current (same bars as the archive, ~25x faster).
+
+News intelligence (`/news`, `/calendar`, the stock page's News tab):
+- **Event tags** (results, order win, broker view, deal/stake, IPO, fund raising, dividend/bonus/split, management,
+  regulatory/legal, expansion) come from the headline only; the RSS summary produced mostly wrong tags.
+- **Same-story grouping**: headlines within 36 h that share enough rare words (IDF-weighted, with a rule that keeps
+  "Rupee falls 20 paise to 92.40" apart from "Rupee jumps 23 paise to 92.62") share a `story` id.
+  `GET /api/market/news?group=story` returns one entry per story with the other coverage and facet counts;
+  `?symbol=A,B` is the holdings / watchlist filter, `?q=` searches headlines.
+- **Article reader** (`src/market/article_reader.py`, `GET /api/market/news/<id>/read`): reads the publisher's page
+  when the user opens an article, keeps it 15 min in memory only, and always credits and links the source.
+  Paywalled articles (`isAccessibleForFree: false`) and pages that fail (NDTV Profit returns 403) show the RSS
+  summary and a link. Only the six feed publishers' hosts are fetched, and only URLs from our own database.
+  **Set `NEWS_READER=summary` on a public deployment** so the site never republishes article text.
+- **Results calendar** (`src/market/events_calendar.py`, `artifacts/market/event_calendar.json`,
+  `GET /api/market/calendar`): NSE's event calendar for the site's stocks, one event per stock per day, meetings
+  NSE marks as re-scheduled dropped. Past results store the move from the close before the meeting to the close
+  after it, next to the Nifty 500. Stocks without an announced date get an estimate (last results + 91 days,
+  capped at the SEBI LODR deadline: 45 days after the quarter, 60 for March). The snapshot carries each stock's
+  `res_date` / `res_est`, shown in the Calls (BUY) and Screener (Calls view) tables.
+
+## Scheduled Task
+Windows Task Scheduler task "StockRecs Shadow Tracking" runs `scripts/run_shadow_task.cmd` on weekdays
+at 21:30: `daily.py`, `scripts/calls.py run`, `scripts/run_shadow.py`, then `scripts/market.py nightly`,
+logging to `logs/shadow/`. Task result 0 = fine; 1/2 = daily failed/degraded; 20+N = calls step;
+10+N = shadow step; 30+N = market step (1 = prices/snapshot failed, 5 = an optional step failed: indices,
+calendar, fundamentals, positions review or news).
+Do not edit the `.cmd` file while the task is running: cmd.exe reads batch files as it executes them.
+
 ## Testing
 The targeted safety/acceptance suite for the corrective pipeline enforcement can be run via:
 ```powershell
