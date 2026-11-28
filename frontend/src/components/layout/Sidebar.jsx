@@ -15,8 +15,8 @@ const groups = [
     { to: '/news', label: 'News', icon: Newspaper },
     { to: '/calendar', label: 'Results Calendar', icon: CalendarDays },
   ] },
-  // The original Nifty 50 classifier. Kept for reference; its live accuracy did not beat simple baselines.
-  { label: 'Research · legacy', note: 'Nifty 50 model', items: [
+  // The original Nifty 50 classifier, retired 2026-11-28 (live accuracy 27.8%). Archived record only; no new predictions.
+  { label: 'Research · legacy', note: 'Nifty 50 model, retired 28 Nov 2026', items: [
     { to: '/research/signals', label: 'Model Signals', icon: BookOpenCheck },
     { to: '/predictions/history', label: 'Prediction History', icon: BarChart3 },
     { to: '/model', label: 'Model Intelligence', icon: BrainCircuit },

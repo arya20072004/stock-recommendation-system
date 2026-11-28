@@ -350,3 +350,47 @@ def test_api_health_missing_ticker_fail(mock_mongo, mock_db):
         with pytest.raises(RuntimeError):
             pipeline.run_api_health_check()
         assert pipeline.stages["API_HEALTH"]["status"] == "FAILED"
+
+
+# ======================================================================
+# Legacy Nifty-50 model retired (2026-11-28)
+# ======================================================================
+
+_PRE_STAGES = ("acquire_lock", "resolve_trading_session", "collect_auxiliary_data", "collect_market_data",
+               "validate_ohlcv_integrity", "run_settlement", "_release_lock")
+_LEGACY_METHODS = ("generate_predictions", "validate_prediction_batch", "run_api_health_check")
+
+
+def _stubbed_pipeline(mock_mongo, mock_db, **kwargs):
+    client, _ = mock_db
+    mock_mongo.return_value = client
+    pipeline = DailyPipeline(mongo_uri="mongodb://mock", **kwargs)
+    for name in _PRE_STAGES + _LEGACY_METHODS:
+        setattr(pipeline, name, MagicMock(name=name))
+    return pipeline
+
+
+@patch("src.pipeline.daily.notify")
+@patch("src.pipeline.daily.MongoClient")
+def test_retired_legacy_stages_are_skipped_by_default(mock_mongo, mock_notify, mock_db):
+    pipeline = _stubbed_pipeline(mock_mongo, mock_db)
+    assert pipeline.execute() == 0
+    assert pipeline.status == "SUCCESS"
+    pipeline.collect_market_data.assert_called_once()
+    pipeline.run_settlement.assert_called_once()  # predictions already made still get settled
+    for name in _LEGACY_METHODS:
+        getattr(pipeline, name).assert_not_called()
+    for stage in ("PREDICTION_GENERATION", "PREDICTION_VALIDATION", "API_HEALTH"):
+        assert pipeline.stages[stage]["status"] == "SKIPPED"
+        assert "retired" in pipeline.stages[stage]["metrics"]["reason"]
+    assert pipeline.degraded_stages == [] and pipeline.errors == []
+
+
+@patch("src.pipeline.daily.notify")
+@patch("src.pipeline.daily.MongoClient")
+def test_legacy_predictions_flag_runs_the_old_stages(mock_mongo, mock_notify, mock_db):
+    pipeline = _stubbed_pipeline(mock_mongo, mock_db, legacy_predictions=True)
+    assert pipeline.execute() == 0
+    for name in _LEGACY_METHODS:
+        getattr(pipeline, name).assert_called_once()
+    assert "PREDICTION_GENERATION" not in pipeline.stages

@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { Settings, BarChart3, Binary, BrainCircuit } from 'lucide-react'
 import { PageHeader } from '../components/layout/PageHeader'
+import { RetiredModelNotice } from '../components/common/RetiredModelNotice'
 import { Card } from '../components/common/Card'
 import { Select } from '../components/common/Select'
 import { LoadingState } from '../components/common/LoadingState'
@@ -119,6 +120,7 @@ export function ModelIntelligence() {
         title="Model Intelligence" 
         description="Transparency and performance metrics for trained ML artifacts." 
       />
+      <RetiredModelNotice />
 
       <div className="model-intelligence-header">
         <div className="ticker-selector-container">

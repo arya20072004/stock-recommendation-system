@@ -1,6 +1,7 @@
 @echo off
 rem Windows Task Scheduler entry point (weekdays 21:30 IST).
-rem   1. src\pipeline\daily.py  - production data collection, settlement, predictions
+rem   1. src\pipeline\daily.py  - production data collection; settles the legacy Nifty-50 predictions already
+rem                               made (that model was retired 2026-11-28 and makes no new ones)
 rem   2. scripts\calls.py run   - Investor-mode BUY/HOLD/SELL calls for the next session (+ settle old calls)
 rem   3. scripts\run_shadow.py  - shadow tracking of research candidates (reads the data step 1 stored)
 rem   4. scripts\market.py nightly - web-app market data: per-stock prices, indices, fundamentals, snapshot, news

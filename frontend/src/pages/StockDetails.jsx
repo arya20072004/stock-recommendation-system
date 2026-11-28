@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { RetiredModelNotice } from '../components/common/RetiredModelNotice'
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, CandlestickChart, ExternalLink, Star, Newspaper, History, BrainCircuit } from 'lucide-react'
 import { Badge } from '../components/common/Badge'
@@ -189,6 +190,7 @@ export function StockDetails() {
   return (
     <div className="stock-details fade-in">
       <button className="back-link" onClick={goBack}><ArrowLeft size={16} aria-hidden="true" />Back</button>
+      <RetiredModelNotice />
 
       {/* ── Stock Header ── */}
       <header className="stock-header">

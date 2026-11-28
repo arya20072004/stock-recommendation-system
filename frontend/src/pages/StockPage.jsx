@@ -165,7 +165,7 @@ export function StockPage() {
           {lots.length > 0 && <HoldingCard lots={lots} />}
           {hasLegacy && (
             <Link className="legacy-link" to={`/research/stocks/${encodeURIComponent(watchKey)}`}>
-              <FlaskConical size={14} aria-hidden="true" /> Legacy Nifty 50 model view
+              <FlaskConical size={14} aria-hidden="true" /> Retired Nifty 50 model (archive)
             </Link>
           )}
         </aside>
