@@ -11,7 +11,9 @@ Recipe = exactly what the walk-forward trade scorecard tested
   2. fit the pooled model on every settled positional-long trade before it;
   3. expected R (after this stock's own costs) for every stock tomorrow;
   4. BUY = best `buy_top_pct` with expected R > `min_expected_r`,
-     SELL / AVOID = weakest `sell_bottom_pct`, everything else HOLD;
+     SELL / AVOID = weakest `sell_bottom_pct`, everything else HOLD; with a
+     hysteresis buffer (spec.buy_keep_pct / sell_keep_pct) the previous sheet's
+     BUYs and SELLs keep their call while they stay inside the wider band;
   5. a trade plan per stock: reference price (tonight's close), stop and target
      from ATR, review date = the last session of the 60-session window.
 
@@ -181,9 +183,40 @@ def explain(model, rows: pd.DataFrame, n_for: int = 3, n_against: int = 2, min_a
 
 # ---------------------------------------------------------------- calls
 
-def score_calls(panel: pd.DataFrame, meta: dict, spec: CallSpec, model, class_gross_r) -> pd.DataFrame:
-    """Calls for the panel's last row date (the next session in live mode)."""
-    style = STYLES[spec.style]
+def assign_calls(rank_pct, exp_r, spec: CallSpec, prev_call=None) -> np.ndarray:
+    """
+    The call rule, shared by the live engine and the walk-forward replay.
+    rank_pct: percentile of expected R among the day's stocks (1 = best);
+    prev_call: each stock's call on the previous call sheet ("BUY"/"HOLD"/"SELL",
+    or None for stocks that had no call), aligned with rank_pct.
+    """
+    pct = np.asarray(rank_pct, dtype=float)
+    er = np.asarray(exp_r, dtype=float)
+    ok = np.isfinite(pct) & np.isfinite(er)
+    pos = ok & (er > spec.min_expected_r)
+    buy = pos & (pct > 1 - spec.buy_top_pct)
+    sell = ok & (pct <= spec.sell_bottom_pct)
+    if prev_call is not None:
+        prev = np.asarray(prev_call, dtype=object)
+        if spec.buy_keep_pct is not None:
+            buy |= pos & (prev == "BUY") & (pct > spec.buy_keep_pct)
+        if spec.sell_keep_pct is not None:
+            sell |= ok & (prev == "SELL") & (pct <= spec.sell_keep_pct)
+    sell &= ~buy
+    return np.where(buy, "BUY", np.where(sell, "SELL", "HOLD"))
+
+
+def score_calls(panel: pd.DataFrame, meta: dict, spec: CallSpec, model, class_gross_r,
+                prev_calls: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Calls for the panel's last row date (the next session in live mode).
+
+    prev_calls: the spec's previous stored call sheet (symbol, call, call_date,
+    call_since); drives the hysteresis buffer and `call_since`."""
+    proba, exp_r, rows = _score_rows(panel, spec, model, class_gross_r)
+    return calls_frame(rows, proba, exp_r, meta, spec, model, prev_calls)
+
+
+def _score_rows(panel: pd.DataFrame, spec: CallSpec, model, class_gross_r):
     call_date = panel.index.get_level_values("date").max()
     rows = panel.xs(call_date, level="date", drop_level=False)
     stop_col = f"stop_pct_{spec.style}"
@@ -193,9 +226,27 @@ def score_calls(panel: pd.DataFrame, meta: dict, spec: CallSpec, model, class_gr
     proba = model.predict_proba(rows)
     cost = row_cost_per_side(rows, "long")
     exp_r = proba @ class_gross_r - (2 * cost / rows[stop_col]).to_numpy()
+    return proba, exp_r, rows
+
+
+def calls_frame(rows, proba, exp_r, meta, spec: CallSpec, model, prev_calls=None) -> pd.DataFrame:
+    """One spec's call sheet from already-scored rows (specs sharing a model share one scoring)."""
+    style = STYLES[spec.style]
+    call_date = rows.index.get_level_values("date").max()
+    stop_col = f"stop_pct_{spec.style}"
+    symbols = rows.index.get_level_values("ticker")
     pct = pd.Series(exp_r, index=rows.index).rank(pct=True)
-    call = np.where((pct > 1 - spec.buy_top_pct) & (exp_r > spec.min_expected_r), "BUY",
-                    np.where(pct <= spec.sell_bottom_pct, "SELL", "HOLD"))
+    prev = None
+    if prev_calls is not None and not prev_calls.empty:
+        prev = prev_calls.drop_duplicates("symbol").set_index("symbol")
+    prev_call = None if prev is None else prev["call"].reindex(symbols).to_numpy()
+    call = assign_calls(pct.to_numpy(), exp_r, spec, prev_call)
+    since = np.full(len(call), call_date.strftime("%Y-%m-%d"), dtype=object)
+    if prev is not None:
+        prev_since = prev["call_since"] if "call_since" in prev else pd.Series(None, index=prev.index, dtype=object)
+        prev_since = prev_since.fillna(prev["call_date"]).reindex(symbols).to_numpy()
+        same = np.asarray(prev_call, dtype=object) == call
+        since[same] = prev_since[same]
     supports, against = explain(model, rows)
 
     recent_ca = set()
@@ -216,6 +267,7 @@ def score_calls(panel: pd.DataFrame, meta: dict, spec: CallSpec, model, class_gr
         "sector": rows["sector"].to_numpy(),
         "in_nifty500": [s in nifty500 for s in rows.index.get_level_values("ticker")],
         "call": call,
+        "call_since": since,
         "exp_r": np.round(exp_r, 4),
         "rank_pct": np.round(pct.to_numpy(), 4),
         "p_stop": np.round(proba[:, 0], 4),
@@ -286,14 +338,25 @@ def settle_frame(panel: pd.DataFrame, spec: CallSpec, open_calls: pd.DataFrame) 
 
 # ---------------------------------------------------------------- orchestration
 
+def _settle_all(panel, specs, store) -> dict:
+    return {s.name: store.save_outcomes(s, settle_frame(panel, s, store.open_calls(s))) for s in specs}
+
+
 def run_nightly(spec: CallSpec, store, refresh: bool = True, download_earnings: bool = True,
-                allow_stale: bool = False, now: datetime | None = None, save_model_dir=None) -> dict:
+                allow_stale: bool = False, now: datetime | None = None, save_model_dir=None,
+                companions: tuple = ()) -> dict:
     """
     refresh -> live panel -> stale check -> train -> score -> store (immutable) -> settle.
     With allow_stale the calls are computed but NOT stored (preview).
+
+    companions: specs with the same model_key (same model, different call rule),
+    scored from the same training run and stored as their own track records.
     """
     import time
 
+    for other in companions:
+        if other.model_key() != spec.model_key():
+            raise ValueError(f"{other.name} needs its own model; it cannot be a companion of {spec.name}")
     started = time.time()
     if refresh:
         refresh_data()
@@ -302,25 +365,37 @@ def run_nightly(spec: CallSpec, store, refresh: bool = True, download_earnings: 
     data_through = pd.Timestamp(meta["last_data_session"])
     expected = expected_last_session(now)
     stale = data_through < expected
+    every = (spec, *companions)
     result = {"spec": spec.name, "spec_hash": spec.spec_hash(), "call_date": str(call_date.date()),
               "data_through": str(data_through.date()), "expected_data_through": str(expected.date())}
     if stale and not allow_stale:
-        result["settled_now"] = store.save_outcomes(spec, settle_frame(panel, spec, store.open_calls(spec)))
+        result["settled_now"] = _settle_all(panel, every, store)
         result["status"] = "STALE_DATA"
         logger.warning("calls: data only through %s, expected %s; no calls stored", data_through.date(), expected.date())
         return result
-    if store.has_calls(spec, result["call_date"]) and not allow_stale:
-        result["settled_now"] = store.save_outcomes(spec, settle_frame(panel, spec, store.open_calls(spec)))
+    todo = [s for s in every if allow_stale or not store.has_calls(s, result["call_date"])]
+    if not todo:
+        result["settled_now"] = _settle_all(panel, every, store)
         result["status"] = "ALREADY_CALLED"
         return result
 
     model, class_gross_r, info = train_model(panel, meta, spec, before=call_date)
-    calls = score_calls(panel, meta, spec, model, class_gross_r)
-    result.update({"status": "PREVIEW" if (stale or allow_stale) else "CALLED", "train": info,
-                   "n_stocks": int(len(calls)),
-                   "counts": calls["call"].value_counts().to_dict()})
-    if result["status"] == "CALLED":
-        store.save_calls(spec, calls, info)
+    proba, exp_r, rows = _score_rows(panel, spec, model, class_gross_r)
+    sheets = {s.name: calls_frame(rows, proba, exp_r, meta, s, model, store.previous_calls(s, result["call_date"]))
+              for s in todo}
+    calls = sheets.get(spec.name)
+    result.update({"status": "PREVIEW" if (stale or allow_stale) else "CALLED", "train": info})
+    if calls is None:  # the published spec was already stored tonight; only a companion was missing
+        result["status"] = "ALREADY_CALLED"
+    else:
+        new = calls["call_since"] == result["call_date"]
+        result.update({"n_stocks": int(len(calls)), "counts": calls["call"].value_counts().to_dict(),
+                       "new_today": {k: int(((calls["call"] == k) & new).sum()) for k in ("BUY", "SELL")}})
+    result["companions"] = {name: sheet["call"].value_counts().to_dict()
+                            for name, sheet in sheets.items() if name != spec.name}
+    if not (stale or allow_stale):
+        for s in todo:
+            store.save_calls(s, sheets[s.name], info)
         if save_model_dir is not None:
             from pathlib import Path
 
@@ -330,7 +405,7 @@ def run_nightly(spec: CallSpec, store, refresh: bool = True, download_earnings: 
             path.mkdir(parents=True, exist_ok=True)
             joblib.dump({"model": model, "class_gross_r": class_gross_r, "info": info, "spec": spec},
                         path / f"{spec.name}_{result['call_date']}.joblib")
-    result["settled_now"] = store.save_outcomes(spec, settle_frame(panel, spec, store.open_calls(spec)))
+    result["settled_now"] = _settle_all(panel, every, store)
     result["runtime_seconds"] = round(time.time() - started, 1)
     result["calls"] = calls
     return result

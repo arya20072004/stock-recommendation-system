@@ -13,7 +13,7 @@ import { Select } from '../components/common/Select'
 import { PageHeader } from '../components/layout/PageHeader'
 import { InvestorCallCard } from '../components/calls/InvestorCallCard'
 import { CallChanges } from '../components/calls/CallChanges'
-import { CallBadge, ReasonList } from '../components/calls/CallParts'
+import { CallBadge, CallSince, ReasonList } from '../components/calls/CallParts'
 import { StockTable } from '../components/market/StockTable'
 import { STOCK_COLUMNS } from '../components/market/stockColumns'
 import { Pct } from '../components/market/Pct'
@@ -58,6 +58,7 @@ function CallStockCell({ row }) {
         <span className="stock-link__symbol">{row.symbol}</span>
         <span className="stock-link__name">{row.name || row.sector}</span>
       </Link>
+      <CallSince call={row} short />
       {row.held && <Badge tone="info" title="You hold this stock (My Positions)">Held</Badge>}
     </span>
   )

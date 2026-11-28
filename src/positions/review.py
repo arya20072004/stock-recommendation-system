@@ -14,7 +14,7 @@ import logging
 import pandas as pd
 
 from src.calls.advisor import AdvisorError, evaluate_position, load_price_history
-from src.calls.spec import INVESTOR_V1, CallSpec
+from src.calls.spec import PUBLISHED, CallSpec
 from src.calls.store import CallStore
 from src.positions.store import PositionStore
 
@@ -25,7 +25,7 @@ ATTENTION_ACTIONS = ("EXIT", "BOOK PROFIT", "SELL (TIME'S UP)", "CONSIDER SELLIN
 HISTORY_LEAD_DAYS = 120  # price history loaded before the buy date (ATR at entry needs ~14 sessions + holidays)
 
 
-def latest_calls(spec: CallSpec = INVESTOR_V1, call_store: CallStore | None = None) -> dict[str, dict]:
+def latest_calls(spec: CallSpec = PUBLISHED, call_store: CallStore | None = None) -> dict[str, dict]:
     """The latest call sheet as {symbol: call row}; empty when no calls are stored."""
     call_store = call_store or CallStore()
     date = call_store.latest_call_date(spec)
@@ -35,7 +35,7 @@ def latest_calls(spec: CallSpec = INVESTOR_V1, call_store: CallStore | None = No
     return {row["symbol"]: row for row in sheet.to_dict(orient="records")}
 
 
-def evaluate(position: dict, calls: dict[str, dict], spec: CallSpec = INVESTOR_V1) -> dict:
+def evaluate(position: dict, calls: dict[str, dict], spec: CallSpec = PUBLISHED) -> dict:
     """Advisor result for one open position, plus value figures when a quantity is known."""
     symbol = position["symbol"]
     buy_date = pd.Timestamp(position["buy_date"])
@@ -66,7 +66,7 @@ def closed_result(position: dict) -> dict:
 
 
 def review_open_positions(store: PositionStore | None = None, call_store: CallStore | None = None,
-                          spec: CallSpec = INVESTOR_V1) -> dict:
+                          spec: CallSpec = PUBLISHED) -> dict:
     """Nightly: evaluate every open position and store its action for the latest data date."""
     store = store or PositionStore()
     calls = latest_calls(spec, call_store)

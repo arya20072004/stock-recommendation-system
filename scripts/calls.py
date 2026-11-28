@@ -2,6 +2,7 @@
 Investor-mode trade calls (Nifty-500-size universe, ~3-month horizon).
 
     python scripts/calls.py run                      # nightly: refresh data, make + store tomorrow's calls, settle old ones
+                                                     # (the published spec plus its companions, e.g. investor_v1)
     python scripts/calls.py run --preview            # compute without storing (works on stale data too)
     python scripts/calls.py show                     # latest call sheet (top BUYs and SELLs)
     python scripts/calls.py show --all               # every stock
@@ -23,7 +24,7 @@ sys.path.insert(0, PROJECT_ROOT)
 
 import pandas as pd  # noqa: E402
 
-from src.calls.spec import CALL_TEXT, EVIDENCE, SPECS  # noqa: E402
+from src.calls.spec import CALL_TEXT, COMPANIONS, EVIDENCE, PUBLISHED, SPECS  # noqa: E402
 from src.calls.store import CallStore  # noqa: E402
 
 SHEET_DIR = os.path.join(PROJECT_ROOT, "artifacts", "calls")
@@ -43,12 +44,16 @@ def render_sheet(calls: pd.DataFrame, spec, n: int = 15, show_all: bool = False)
     ev = EVIDENCE[spec.name]
     d = calls["call_date"].iat[0]
     counts = calls["call"].value_counts()
+    new = calls["call_since"] == d if "call_since" in calls else pd.Series(True, index=calls.index)
+    n_new = {k: int(((calls["call"] == k) & new).sum()) for k in ("BUY", "SELL")}
     lines = [
         f"# {spec.label} calls for {pd.Timestamp(d):%a %d %b %Y}",
         "",
         f"Based on closing prices of {pd.Timestamp(calls['data_through'].iat[0]):%d %b %Y}. "
         f"{len(calls)} stocks covered: {counts.get('BUY', 0)} BUY, {counts.get('HOLD', 0)} HOLD, "
-        f"{counts.get('SELL', 0)} SELL / AVOID.",
+        f"{counts.get('SELL', 0)} SELL / AVOID ({n_new['BUY']} BUY and {n_new['SELL']} SELL new today, marked *new*).",
+        "",
+        f"Rules: BUY {spec.buy_rule_text().lower()}. SELL / AVOID {spec.sell_rule_text().lower()}.",
         "",
         "How to read a BUY: buy near the reference price; the stop-loss and target are set from the stock's normal "
         "daily range (3× and 6× ATR). Sell at whichever is hit first, or on the review date (60 sessions). "
@@ -77,7 +82,7 @@ def render_sheet(calls: pd.DataFrame, spec, n: int = 15, show_all: bool = False)
             lines += ["| # | Stock | Sector | Ref price | Stop-loss | Target | Review by | Target-first chance | Why |",
                       "|---|---|---|---|---|---|---|---|---|"]
             for r in part.itertuples():
-                lines.append(f"| {r.rank} | **{r.symbol}** | {r.sector} | {r.ref_price:,.2f} | {r.stop_price:,.2f} "
+                lines.append(f"| {r.rank} | **{r.symbol}**{_since(r, d)} | {r.sector} | {r.ref_price:,.2f} | {r.stop_price:,.2f} "
                              f"({-r.stop_pct:.1%}) | {r.target_price:,.2f} ({r.target_pct:+.1%}) | {r.review_date} | "
                              f"{r.p_target:.0%} | {_cell(r.reasons_for)} |")
         else:
@@ -85,10 +90,18 @@ def render_sheet(calls: pd.DataFrame, spec, n: int = 15, show_all: bool = False)
             why_col = "reasons_against" if kind == "SELL" else "reasons_for"
             other = "reasons_for" if kind == "SELL" else "reasons_against"
             for r in part.itertuples():
-                lines.append(f"| {r.rank} | **{r.symbol}** | {r.sector} | {r.ref_price:,.2f} | "
+                lines.append(f"| {r.rank} | **{r.symbol}**{_since(r, d) if kind == 'SELL' else ''} | {r.sector} | "
+                             f"{r.ref_price:,.2f} | "
                              f"{_cell(getattr(r, why_col))} | {_cell(getattr(r, other))} |")
         lines.append("")
     return "\n".join(lines)
+
+
+def _since(row, call_date) -> str:
+    since = getattr(row, "call_since", None)
+    if not isinstance(since, str) or not since:
+        return ""
+    return " *new*" if since == call_date else f" (since {pd.Timestamp(since):%d %b})"
 
 
 def render_stock(row: dict, spec) -> str:
@@ -96,7 +109,8 @@ def render_stock(row: dict, spec) -> str:
     lines = [
         f"{row['symbol']}  ({row['sector']})  ·  {spec.label} call for {row['call_date']}",
         f"  CALL: {text['headline']}   rank {int(row['rank'])} of {int(row['universe_size'])}  "
-        f"(expected R {row['exp_r']:+.2f})",
+        f"(expected R {row['exp_r']:+.2f})"
+        + (f"   {text['headline']} since {row['call_since']}" if row.get("call_since") else ""),
         f"  Holders: {text['holder']}",
         f"  Not holding: {text['new']}",
         f"  F&O: {text['fno']}",
@@ -162,7 +176,7 @@ def write_sheet(calls: pd.DataFrame, spec) -> str:
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--spec", default="investor_v1", choices=sorted(SPECS))
+    p.add_argument("--spec", default=PUBLISHED.name, choices=sorted(SPECS))
     sub = p.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
     r.add_argument("--no-refresh", action="store_true", help="skip downloading new archive/earnings data")
@@ -192,8 +206,9 @@ def main():
     if args.cmd == "run":
         from src.calls.engine import run_nightly
 
+        companions = tuple(c for c in COMPANIONS if c is not spec) if spec is PUBLISHED else ()
         res = run_nightly(spec, store, refresh=not args.no_refresh, download_earnings=not args.no_download,
-                          allow_stale=args.preview, save_model_dir=MODEL_DIR)
+                          allow_stale=args.preview, save_model_dir=MODEL_DIR, companions=companions)
         calls = res.pop("calls", None)
         if calls is not None:
             if res["status"] == "CALLED":

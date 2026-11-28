@@ -207,16 +207,16 @@ def build_snapshot(frames: dict | None = None) -> dict:
 
     calls, call_meta = None, {}
     try:
-        from src.calls.spec import INVESTOR_V1
+        from src.calls.spec import PUBLISHED
         from src.calls.store import CallStore
 
         store = CallStore()
-        day = store.latest_call_date(INVESTOR_V1)
+        day = store.latest_call_date(PUBLISHED)
         if day:
-            calls = store.calls(INVESTOR_V1, call_date=day)
+            calls = store.calls(PUBLISHED, call_date=day)
             call_meta = {"call_date": day, "data_through": str(calls["data_through"].iat[0]),
                          "counts": {k: int(v) for k, v in calls["call"].value_counts().items()},
-                         "spec": INVESTOR_V1.name}
+                         "spec": PUBLISHED.name}
     except Exception as ex:
         logger.warning("snapshot without calls: %s", ex)
     call_fields = _call_fields(calls)

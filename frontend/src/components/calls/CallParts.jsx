@@ -1,7 +1,7 @@
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react'
 import { Badge } from '../common/Badge'
 import { formatCurrency } from '../../utils/formatters'
-import { CALL_TONES, callLabel, formatChance, formatPct } from '../../utils/callFormat'
+import { CALL_TONES, callLabel, formatChance, formatDate, formatPct } from '../../utils/callFormat'
 import './calls.css'
 
 const CALL_ICONS = { BUY: ArrowUpRight, HOLD: Minus, SELL: ArrowDownRight }
@@ -61,4 +61,17 @@ export function OutcomeBar({ pTarget, pTimeout, pStop }) {
       </div>
     </div>
   )
+}
+
+/**
+ * How long a BUY or SELL has been on the list (calls keep their call while they stay
+ * inside a wider band, so most BUYs carry over from earlier sheets). Nothing for HOLD.
+ */
+export function CallSince({ call, short = false }) {
+  if (!call?.call_since || (call.call !== 'BUY' && call.call !== 'SELL')) return null
+  if (call.call_since === call.call_date) {
+    return <Badge tone="accent" title={`New ${callLabel(call.call)} on this call sheet`}>New</Badge>
+  }
+  if (short) return null
+  return <span className="call-since text-muted">{callLabel(call.call)} since {formatDate(call.call_since)}</span>
 }

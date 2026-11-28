@@ -1,6 +1,6 @@
 import { Card } from '../common/Card'
 import { formatCurrency } from '../../utils/formatters'
-import { CallBadge, LevelValue, OutcomeBar, ReasonList } from './CallParts'
+import { CallBadge, CallSince, LevelValue, OutcomeBar, ReasonList } from './CallParts'
 import { formatChance, formatDate } from '../../utils/callFormat'
 import './calls.css'
 
@@ -14,7 +14,10 @@ export function InvestorCallCard({ call, spec, compact = false }) {
   return (
     <Card className="investor-call-card">
       <div className="investor-call-card__head">
-        <CallBadge call={call.call} className="investor-call-card__badge" />
+        <span className="investor-call-card__call">
+          <CallBadge call={call.call} className="investor-call-card__badge" />
+          <CallSince call={call} />
+        </span>
         <span className="investor-call-card__rank">
           Rank <strong className="mono">{call.rank}</strong> of {call.universe_size}
         </span>

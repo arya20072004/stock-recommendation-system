@@ -6,6 +6,15 @@ language text used to explain calls.
 Changing anything in CallSpec changes its spec_hash. Calls are stored per hash,
 so a changed recipe starts a new forward track record instead of silently
 mixing with the old one.
+
+investor_v2 (published from 2026-11-30) adds a hysteresis buffer to v1: a stock
+enters BUY in the best 10% and stays BUY while it ranks in the best 20%
+(SELL: enters in the weakest 10%, stays while in the weakest 20%). Without it the
+v1 lists turned over ~21% a day and a BUY lasted 4.8 sessions on average; 74% of
+new BUYs were stocks that had dropped off within the previous 20 sessions. In the
+walk-forward replay (scripts/run_call_buffer_replay.py) the buffer cuts daily
+turnover to ~9% with no loss of per-call quality. investor_v1 keeps being
+computed nightly from the same model as a comparison track record.
 """
 
 from __future__ import annotations
@@ -31,17 +40,54 @@ class CallSpec:
     min_expected_r: float = 0.0          # ... and expected R after costs above this
     sell_bottom_pct: float = 0.10        # SELL / AVOID = weakest 10%
     research_run: str = "20261123_201049"
+    # Hysteresis (None = off). A stock that was BUY on the previous call sheet stays
+    # BUY while its rank percentile is above buy_keep_pct (and expected R is still
+    # above min_expected_r); a SELL stays SELL while at or below sell_keep_pct.
+    buy_keep_pct: float | None = None
+    sell_keep_pct: float | None = None
 
     def style_params(self) -> dict:
         return asdict(STYLES[self.style])
 
+    def model_key(self) -> str:
+        """Hash of everything that decides the model and its scores (not the call rule).
+        Specs with the same model_key can share one nightly training run."""
+        rule = set(RULE_FIELDS) | {"name", "label", "research_run"}
+        payload = {k: v for k, v in asdict(self).items() if k not in rule}
+        payload["style_params"] = self.style_params()
+        return hashlib.sha256(json.dumps(payload, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:16]
+
     def spec_hash(self) -> str:
-        payload = json.dumps({**asdict(self), "style_params": self.style_params()}, sort_keys=True, default=str)
+        fields = asdict(self)
+        for key in OPTIONAL_FIELDS:  # added after investor_v1: left out when unset so v1's hash is unchanged
+            if fields[key] is None:
+                del fields[key]
+        payload = json.dumps({**fields, "style_params": self.style_params()}, sort_keys=True, default=str)
         return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
+    def buy_rule_text(self) -> str:
+        text = f"Enters in the best {self.buy_top_pct:.0%} by expected result after costs"
+        if self.buy_keep_pct is not None:
+            text += f", stays while in the best {1 - self.buy_keep_pct:.0%}"
+        return text
+
+    def sell_rule_text(self) -> str:
+        text = f"Enters in the weakest {self.sell_bottom_pct:.0%}"
+        if self.sell_keep_pct is not None:
+            text += f", stays while in the weakest {self.sell_keep_pct:.0%}"
+        return text
+
+
+RULE_FIELDS = ("buy_top_pct", "min_expected_r", "sell_bottom_pct", "buy_keep_pct", "sell_keep_pct")
+OPTIONAL_FIELDS = ("buy_keep_pct", "sell_keep_pct")
 
 INVESTOR_V1 = CallSpec()
-SPECS = {INVESTOR_V1.name: INVESTOR_V1}
+INVESTOR_V2 = CallSpec(name="investor_v2", buy_keep_pct=0.80, sell_keep_pct=0.20)
+SPECS = {s.name: s for s in (INVESTOR_V1, INVESTOR_V2)}
+# The spec the app shows and the nightly run publishes ...
+PUBLISHED = INVESTOR_V2
+# ... and specs scored alongside it from the same model, kept as comparison track records.
+COMPANIONS = (INVESTOR_V1,)
 
 # Walk-forward evidence for the spec (research run 20261123_201049, Mar 2019 - Nov 2026,
 # top-500 universe, after costs). Shown next to calls so users see what a call has
@@ -52,6 +98,15 @@ EVIDENCE = {
         "BUY": {"target_rate": 0.312, "stop_rate": 0.456, "mean_net": 0.022, "profit_factor": 1.52,
                 "mean_60d": 0.044},
         "SELL": {"mean_60d": 0.017, "down_share_60d": 0.539},
+        "ALL": {"mean_60d": 0.040, "target_rate": 0.282, "mean_net": 0.018},
+    },
+    # Same walk-forward scores, replayed with the buffer (scripts/run_call_buffer_replay.py).
+    # mean_60d = holding the full 60 sessions, after costs. Every day's call counts as a call.
+    "investor_v2": {
+        "period": "Mar 2019 – Nov 2026 (walk-forward, after costs)",
+        "BUY": {"target_rate": 0.312, "stop_rate": 0.452, "mean_net": 0.023, "profit_factor": 1.54,
+                "mean_60d": 0.045},
+        "SELL": {"mean_60d": 0.019, "down_share_60d": 0.526},
         "ALL": {"mean_60d": 0.040, "target_rate": 0.282, "mean_net": 0.018},
     },
 }
@@ -71,7 +126,7 @@ CALL_TEXT = {
     },
     "SELL": {
         "headline": "SELL / AVOID",
-        "holder": "Consider selling for now and buying back later. It ranks among the weakest 10%.",
+        "holder": "Consider selling for now and buying back later. It ranks among the weakest stocks.",
         "new": "Don't buy now.",
         "fno": "Short calls are not offered yet: shorting these stocks did not pay after costs in testing.",
     },

@@ -30,7 +30,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from src.calls.spec import CallSpec
+from src.calls.spec import EVIDENCE, CallSpec
 from src.scorecard.trades import STYLES, atr_pct
 
 PROFILES = {
@@ -102,6 +102,15 @@ def _latest_atr(bars: pd.DataFrame) -> float:
     tr = pd.concat([high - low, (high - prev).abs(), (low - prev).abs()], axis=1).max(axis=1)
     atr = tr.ewm(alpha=1 / 14, min_periods=14, adjust=False).mean()
     return float((atr / close).iloc[-1])
+
+
+def _sell_lag_text(spec: CallSpec) -> str:
+    ev = EVIDENCE.get(spec.name, {})
+    try:
+        lag = ev["ALL"]["mean_60d"] - ev["SELL"]["mean_60d"]
+    except KeyError:
+        return ""
+    return f" (these lagged the average stock by about {lag:.1%} over the next 3 months in testing)"
 
 
 def evaluate_position(history: PriceHistory, buy_price: float, buy_date, spec: CallSpec,
@@ -194,9 +203,9 @@ def evaluate_position(history: PriceHistory, buy_price: float, buy_date, spec: C
                    "BUY. The tested plan sells at the end of the period.")
     elif call == "SELL":
         action = "CONSIDER SELLING"
-        why = ("Your plan is still open, but the model now ranks this stock among the weakest 10% (these lagged the "
-               "average stock by about 2.3% over the next 3 months in testing). Selling early on this signal was "
-               "NOT part of the tested plan; " + ("holding with your stop-loss is also reasonable."
+        why = ("Your plan is still open, but the model now rates this stock SELL / AVOID, among the weakest "
+               f"{spec.sell_keep_pct or spec.sell_bottom_pct:.0%}{_sell_lag_text(spec)}. Selling early on this signal "
+               "was NOT part of the tested plan; " + ("holding with your stop-loss is also reasonable."
                                            if PROFILES[profile]["use_levels"] else
                                            "holding to the review date is also reasonable."))
     else:

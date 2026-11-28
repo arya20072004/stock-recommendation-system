@@ -69,14 +69,14 @@ def load_nifty500() -> pd.DataFrame:
 def latest_call_symbols() -> dict:
     """symbol -> sector for every stock on the latest stored Investor call sheet."""
     try:
-        from src.calls.spec import INVESTOR_V1
+        from src.calls.spec import PUBLISHED
         from src.calls.store import CallStore
 
         store = CallStore()
-        day = store.latest_call_date(INVESTOR_V1)
+        day = store.latest_call_date(PUBLISHED)
         if not day:
             return {}
-        calls = store.calls(INVESTOR_V1, call_date=day)
+        calls = store.calls(PUBLISHED, call_date=day)
         return dict(zip(calls["symbol"], calls["sector"]))
     except Exception as ex:  # the site still works from the Nifty 500 list alone
         logger.warning("could not read the latest call sheet: %s", ex)

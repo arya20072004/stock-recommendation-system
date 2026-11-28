@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 from flask import Blueprint, jsonify, request
 
-from src.calls.spec import CALL_TEXT, EVIDENCE, INVESTOR_V1
+from src.calls.spec import CALL_TEXT, EVIDENCE, PUBLISHED
 from src.calls.store import CallStore
 from src.http_utils import gzip_json
 
@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 
 bp = Blueprint("calls", __name__, url_prefix="/api/calls")
 bp.after_request(gzip_json)
-SPEC = INVESTOR_V1
+SPEC = PUBLISHED
 HOLDING_SESSIONS_NOTE = "60 sessions (about 3 months)"
 
 
@@ -61,8 +61,8 @@ def _spec_meta() -> dict:
         "name": SPEC.name, "label": SPEC.label, "spec_hash": SPEC.spec_hash(),
         "holding": HOLDING_SESSIONS_NOTE, "holding_sessions": style["holding_sessions"],
         "stop_atr_mult": style["stop_atr_mult"], "reward_ratio": style["reward_ratio"],
-        "buy_rule": f"Best {SPEC.buy_top_pct:.0%} by expected result after costs",
-        "sell_rule": f"Weakest {SPEC.sell_bottom_pct:.0%}",
+        "buy_rule": SPEC.buy_rule_text(),
+        "sell_rule": SPEC.sell_rule_text(),
         "evidence": EVIDENCE.get(SPEC.name, {}), "call_text": CALL_TEXT,
     }
 

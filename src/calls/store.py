@@ -5,6 +5,8 @@ track record users can check.
 
 Calls are immutable: (spec_hash, call_date, symbol) is the primary key and rows
 are only INSERT OR IGNOREd. Outcomes are written once, after the holding window.
+The one exception is `call_since` (added 2026-11-28): it is derived from the stored
+call history alone, so it is backfilled once for rows written before it existed.
 """
 
 from __future__ import annotations
@@ -21,10 +23,13 @@ from src.calls.spec import CallSpec
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DB_PATH = PROJECT_ROOT / "saved_experiments" / "calls" / "calls.db"
 
-CALL_COLUMNS = ["call_date", "data_through", "symbol", "rank", "sector", "in_nifty500", "call", "exp_r", "rank_pct",
+CALL_COLUMNS = ["call_date", "data_through", "symbol", "rank", "sector", "in_nifty500", "call", "call_since",
+                "exp_r", "rank_pct",
                 "p_stop", "p_timeout", "p_target", "ref_price", "stop_pct", "stop_price", "target_pct",
                 "target_price", "review_date", "liq_rank", "fo_eligible", "reasons_for", "reasons_against",
                 "notes", "universe_size"]
+TEXT_COLUMNS = {"call_date", "data_through", "symbol", "sector", "call", "call_since", "review_date", "reasons_for",
+                "reasons_against", "notes"}
 OUTCOME_COLUMNS = ["call_date", "symbol", "plan_outcome", "plan_net", "plan_r", "ret_60", "ret_60_excess",
                    "window_end"]
 
@@ -42,7 +47,7 @@ class CallStore:
                     train_json TEXT, n_stocks INTEGER, n_buy INTEGER, n_sell INTEGER,
                     PRIMARY KEY (spec_hash, call_date));
                 CREATE TABLE IF NOT EXISTS calls (
-                    spec_hash TEXT NOT NULL, {", ".join(f"{c} {'TEXT' if c in ('call_date', 'data_through', 'symbol', 'sector', 'call', 'review_date', 'reasons_for', 'reasons_against', 'notes') else 'REAL'}" for c in CALL_COLUMNS)},
+                    spec_hash TEXT NOT NULL, {", ".join(f"{c} {'TEXT' if c in TEXT_COLUMNS else 'REAL'}" for c in CALL_COLUMNS)},
                     created_at TEXT NOT NULL,
                     PRIMARY KEY (spec_hash, call_date, symbol));
                 CREATE TABLE IF NOT EXISTS outcomes (
@@ -51,6 +56,10 @@ class CallStore:
                     window_end TEXT, settled_at TEXT NOT NULL,
                     PRIMARY KEY (spec_hash, call_date, symbol));
             """)
+            have = {row[1] for row in conn.execute("PRAGMA table_info(calls)")}
+            if "call_since" not in have:
+                conn.execute("ALTER TABLE calls ADD COLUMN call_since TEXT")
+                _backfill_call_since(conn)
 
     def _connect(self):
         return sqlite3.connect(self.db_path)
@@ -120,6 +129,15 @@ class CallStore:
             frame[col] = frame[col].astype("Int64")
         return frame
 
+    def previous_calls(self, spec: CallSpec, before: str) -> pd.DataFrame:
+        """The spec's most recent stored call sheet dated before `before` (empty if none)."""
+        with self._connect() as conn:
+            row = conn.execute("SELECT MAX(call_date) FROM runs WHERE spec_hash=? AND call_date<?",
+                               (spec.spec_hash(), before)).fetchone()
+        if not row or not row[0]:
+            return pd.DataFrame(columns=["call_date", "symbol", "call", "call_since"])
+        return self.calls(spec, call_date=row[0])[["call_date", "symbol", "call", "call_since"]]
+
     def open_calls(self, spec: CallSpec) -> pd.DataFrame:
         with self._connect() as conn:
             return pd.read_sql_query(
@@ -139,3 +157,23 @@ class CallStore:
         with self._connect() as conn:
             return pd.read_sql_query("SELECT * FROM runs WHERE spec_hash=? ORDER BY call_date", conn,
                                      params=[spec.spec_hash()])
+
+
+def _backfill_call_since(conn) -> None:
+    """call_since for rows stored before the column existed: walk each spec's sheets in date order."""
+    rows = conn.execute("SELECT spec_hash, call_date, symbol, call FROM calls ORDER BY spec_hash, call_date").fetchall()
+    sheet_dates: dict = {}
+    for spec_hash, call_date, _, _ in rows:
+        dates = sheet_dates.setdefault(spec_hash, [])
+        if not dates or dates[-1] != call_date:
+            dates.append(call_date)
+    previous = {(h, d): (ds[i - 1] if i else None) for h, ds in sheet_dates.items() for i, d in enumerate(ds)}
+    last: dict = {}
+    updates = []
+    for spec_hash, call_date, symbol, call in rows:
+        prev = last.get((spec_hash, symbol))  # (date, call, since) of the stock's last stored row
+        carried = prev and prev[0] == previous[(spec_hash, call_date)] and prev[1] == call
+        since = prev[2] if carried else call_date
+        last[(spec_hash, symbol)] = (call_date, call, since)
+        updates.append((since, spec_hash, call_date, symbol))
+    conn.executemany("UPDATE calls SET call_since=? WHERE spec_hash=? AND call_date=? AND symbol=?", updates)
