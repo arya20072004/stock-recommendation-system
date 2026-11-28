@@ -65,3 +65,13 @@
 .chip--more { gap: 0.25rem; color: var(--color-link-default); }
 .calls-changes__none { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
 
+
+/* Open calls: live view of BUY entries inside their window */
+.open-calls { display: grid; gap: var(--space-3); }
+.open-calls .section-heading { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3); }
+.open-calls .section-heading p { max-width: 46rem; }
+.open-calls__filters { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-bottom: var(--space-3); }
+.open-calls__stock, .open-calls__status { display: inline-flex; flex-direction: column; gap: 0.125rem; }
+.open-calls__stock .text-muted, .open-calls__status .text-muted { font-size: var(--text-xs); }
+.open-calls__table .data-table-container { overflow-x: auto; }
+.open-calls__date { white-space: nowrap; }

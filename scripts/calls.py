@@ -9,6 +9,7 @@ Investor-mode trade calls (Nifty-500-size universe, ~3-month horizon).
     python scripts/calls.py stock TATAMOTORS         # one stock: call, plan, reasons
     python scripts/calls.py advise TATAMOTORS --price 950 --date 2026-09-12 [--profile patient]
     python scripts/calls.py record                   # forward track record of stored calls
+    python scripts/calls.py open                     # how the BUY entries still inside their window are doing
 
 The nightly run also writes artifacts/calls/<call date>/calls.csv and call_sheet.md.
 """
@@ -165,6 +166,39 @@ def render_record(record: pd.DataFrame) -> str:
     return "\n".join(lines)
 
 
+STATUS_TEXT = {"WAITING": "enters next open", "OPEN": "open", "TARGET": "TARGET HIT", "STOP": "STOPPED",
+               "DONE": "window over", "NO_DATA": "no price on entry day"}
+
+
+def render_open(view: dict, spec) -> str:
+    rows, s = view["entries"], view["summary"]
+    if not rows:
+        return f"No open BUY entries for {spec.name}."
+    lines = [
+        f"# Open BUY calls · {spec.label} ({spec.name}) · prices through {view['as_of'] or '—'}",
+        "",
+        f"{s['entries']} entries over {s['entry_days']} call day(s): {s['open']} open, {s['target_hit']} target hit, "
+        f"{s['stop_hit']} stopped, {s['waiting']} enter at the next open.",
+    ]
+    if s["mean_return"] is not None:
+        lines.append(f"Average {_pct(s['mean_return'])} (median {_pct(s['median_return'])}, {s['share_up']:.0%} up, "
+                     f"{s['mean_r']:+.2f}R) vs {view['benchmark']} {_pct(s['mean_benchmark'])} over the same dates "
+                     f"-> {_pct(s['mean_excess'])}. Before costs; levels anchored on the entry open, as tested.")
+    lines += ["", "| Entered | Stock | Status | Entry | Now / exit | Result | R | vs index | To target | To stop | "
+              "Call now |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        if r.get("entry_price") is None:
+            lines.append(f"| {r['call_date']} | **{r['symbol']}** | {STATUS_TEXT[r['status']]} | — | — | — | — | — | — "
+                         f"| — | {r['call_now'] or '—'} |")
+            continue
+        now = r["exit_price"] if r.get("exit_price") is not None else r["last_close"]
+        excess = None if r.get("benchmark_return") is None else r["return"] - r["benchmark_return"]
+        lines.append(f"| {r['call_date']} | **{r['symbol']}** | {STATUS_TEXT[r['status']]} | {r['entry_price']:,.2f} | "
+                     f"{now:,.2f} | {_pct(r['return'])} | {r['r']:+.2f} | {_pct(excess)} | {_pct(r.get('to_target'))} | "
+                     f"{_pct(r.get('to_stop'))} | {r['call_now'] or '—'} |")
+    return "\n".join(lines)
+
+
 def write_sheet(calls: pd.DataFrame, spec) -> str:
     folder = os.path.join(SHEET_DIR, calls["call_date"].iat[0])
     os.makedirs(folder, exist_ok=True)
@@ -194,6 +228,7 @@ def main():
     a.add_argument("--date", required=True, help="buy date, YYYY-MM-DD")
     a.add_argument("--profile", default="protect", choices=["protect", "patient"])
     sub.add_parser("record")
+    sub.add_parser("open")
     args = p.parse_args()
 
     if hasattr(sys.stdout, "reconfigure"):
@@ -221,6 +256,12 @@ def main():
         print(render_record(store.track_record(spec)))
         runs = store.runs(spec)
         print(f"\n{len(runs)} call days stored for {spec.name} ({spec.spec_hash()}).")
+        return 0
+
+    if args.cmd == "open":
+        from src.calls.live import open_calls_view
+
+        print(render_open(open_calls_view(spec, store), spec))
         return 0
 
     latest = getattr(args, "date", None) or store.latest_call_date(spec)

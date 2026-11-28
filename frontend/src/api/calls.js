@@ -46,3 +46,9 @@ export function fetchCallChanges(date) {
   const query = date ? `?date=${encodeURIComponent(date)}` : ''
   return getJson(`/api/calls/changes${query}`, 'Failed to load call changes')
 }
+
+/** How the BUY entries still inside their 60-session window are doing. `spec` is optional (published by default). */
+export function fetchOpenCalls(spec) {
+  const query = spec ? `?spec=${encodeURIComponent(spec)}` : ''
+  return getJson(`/api/calls/open${query}`, 'Failed to load the open calls')
+}

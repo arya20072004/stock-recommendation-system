@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { fetchCallChanges, fetchCallSheet, fetchCallTrackRecord } from '../api/calls'
+import { fetchCallChanges, fetchCallSheet, fetchCallTrackRecord, fetchOpenCalls } from '../api/calls'
 
 const TEN_MINUTES = 10 * 60 * 1000
 
@@ -21,4 +21,12 @@ export const useTrackRecord = () => useQuery({
   queryKey: ['calls', 'track-record'],
   queryFn: fetchCallTrackRecord,
   staleTime: TEN_MINUTES,
+})
+
+/** Open BUY entries marked to the latest close (prices change once a day, after the nightly run). */
+export const useOpenCalls = (spec) => useQuery({
+  queryKey: ['calls', 'open', spec || 'published'],
+  queryFn: () => fetchOpenCalls(spec || undefined),
+  staleTime: TEN_MINUTES,
+  placeholderData: (previous) => previous,
 })

@@ -7,6 +7,8 @@ Read-only Flask endpoints for the Investor-mode calls and the position advisor.
     GET  /api/calls/stock/<symbol>/history   every stored call for one stock + settled results
     GET  /api/calls/changes            stocks whose call changed since the previous call sheet (?date=)
     GET  /api/calls/track-record       forward results of stored calls, by call type
+    GET  /api/calls/open               how the BUY entries still inside their 60-session window are doing
+                                       (?spec=investor_v1 for the comparison spec)
     POST /api/calls/advise             {symbol, buy_price, buy_date, profile} -> position advice
 
 Calls are produced nightly by `scripts/calls.py run`; nothing here writes to the store.
@@ -182,6 +184,40 @@ def _change_kind(call, prev) -> str:
     if call == "SELL":
         return "new_sell"
     return "left_sell"  # SELL -> HOLD
+
+
+_OPEN_CACHE: dict = {}
+
+
+def _open_view(spec):
+    """Recomputed only when a new call sheet or new prices land (the nightly run)."""
+    from src.calls.live import open_calls_view
+    from src.market import prices
+
+    store = CallStore()
+    key = (spec.spec_hash(), store.latest_call_date(spec), prices.manifest().get("last_date"),
+           prices.MANIFEST_PATH.stat().st_mtime_ns if prices.MANIFEST_PATH.exists() else None)
+    cached = _OPEN_CACHE.get(spec.name)
+    if cached is None or cached[0] != key:
+        cached = _OPEN_CACHE[spec.name] = (key, open_calls_view(spec, store))
+    return cached[1]
+
+
+@bp.get("/open")
+def open_calls():
+    from src.calls.spec import SPECS
+
+    name = request.args.get("spec") or SPEC.name
+    if name not in SPECS:
+        return jsonify({"error": f"unknown spec {name}"}), 400
+    view = _open_view(SPECS[name])
+    data = [{k: _clean(v) for k, v in row.items()} for row in view["entries"]]
+    summary = {k: _clean(v) for k, v in view["summary"].items()}
+    return jsonify({"data": data, "meta": {
+        "spec": name, "as_of": view["as_of"], "latest_call_date": view["latest_call_date"],
+        "benchmark": view.get("benchmark"), "summary": summary,
+        "holding": HOLDING_SESSIONS_NOTE, "evidence": EVIDENCE.get(name, {}).get("BUY", {}),
+    }})
 
 
 @bp.get("/track-record")

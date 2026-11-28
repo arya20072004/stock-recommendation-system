@@ -109,3 +109,25 @@ def test_call_changes_between_sheets(client):
     kinds = {r["symbol"]: (r["kind"], r["prev_call"], r["call"]) for r in body["data"]}
     assert kinds[later.loc[hold, "symbol"]] == ("new_buy", "HOLD", "BUY")
     assert kinds[later.loc[buy, "symbol"]] == ("dropped_buy", "BUY", "HOLD")
+
+
+def test_open_calls_endpoint(client, monkeypatch):
+    c, store = client
+    calls = _store_calls(store)
+    import src.calls.live as live
+    from src.calls.advisor import PriceHistory
+
+    real_view = live.open_calls_view
+
+    def fake_view(spec, st):
+        return real_view(spec, st, price_loader=lambda sym, start: PriceHistory(bars=_bars(), events=[]),
+                                    index_loader=lambda start: pd.DataFrame())
+    monkeypatch.setattr(live, "open_calls_view", fake_view)
+    import src.calls.spec as spec_mod
+    monkeypatch.setitem(spec_mod.SPECS, SPEC.name, SPEC)
+    api._OPEN_CACHE.clear()
+    body = c.get(f"/api/calls/open?spec={SPEC.name}").get_json()
+    n_buy = int((calls["call"] == "BUY").sum())
+    assert body["meta"]["summary"]["entries"] == n_buy == len(body["data"])
+    assert {row["call_now"] for row in body["data"]} == {"BUY"}
+    assert c.get("/api/calls/open?spec=nope").status_code == 400

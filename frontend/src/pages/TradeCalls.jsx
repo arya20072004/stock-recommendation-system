@@ -13,6 +13,7 @@ import { Select } from '../components/common/Select'
 import { PageHeader } from '../components/layout/PageHeader'
 import { InvestorCallCard } from '../components/calls/InvestorCallCard'
 import { CallChanges } from '../components/calls/CallChanges'
+import { OpenCalls } from '../components/calls/OpenCalls'
 import { CallBadge, CallSince, ReasonList } from '../components/calls/CallParts'
 import { StockTable } from '../components/market/StockTable'
 import { STOCK_COLUMNS } from '../components/market/stockColumns'
@@ -119,6 +120,7 @@ export function TradeCalls() {
       description="BUY / HOLD / SELL calls for the 500 most-traded NSE stocks, for a holding period of about 3 months. Every BUY comes with a stop-loss, a target and a review date."
       actions={sheet?.meta?.available && (
         <>
+          <a className="calls-jump" href="#open-calls-heading">How open calls are doing ↓</a>
           <Badge tone="neutral">For {formatDate(sheet.meta.call_date)}</Badge>
           <Badge tone={sheet.meta.latest ? 'positive' : 'warning'}>
             {sheet.meta.latest ? 'Latest' : 'Earlier call sheet'} · prices of {formatDate(sheet.meta.data_through)}
@@ -254,6 +256,8 @@ export function TradeCalls() {
           </div>
         </details>
       </Card>
+
+      <OpenCalls />
 
       <section aria-labelledby="calls-record-heading" className="calls-record">
         <div className="section-heading">
