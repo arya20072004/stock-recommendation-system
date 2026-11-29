@@ -19,6 +19,7 @@ from __future__ import annotations
 import gzip
 import hashlib
 import json
+import logging
 import math
 import re
 from datetime import date, datetime, timedelta
@@ -28,6 +29,8 @@ from flask import Blueprint, Response, jsonify, request
 
 from src.http_utils import gzip_json
 from src.market import fundamentals, indices, prices, snapshot
+
+logger = logging.getLogger(__name__)
 from src.market.news_feeds import COLLECTION as NEWS_COLLECTION, EVENT_LABELS
 
 bp = Blueprint("market", __name__, url_prefix="/api/market")
@@ -117,9 +120,21 @@ def get_stock(symbol):
             "profile": (fund or {}).get("profile"),
             "corporate_actions": prices.load_events(sym),
             "fo": fo_summary(prices.load_prices(sym).iloc[-30:]),
+            "pledges": _pledges(sym),
             "data_through": (snap or {}).get("meta", {}).get("data_through"),
         },
     }))
+
+
+def _pledges(sym: str) -> dict | None:
+    """Promoter pledge activity in the last 90 sessions (a fact shown on the stock page; not used by the calls)."""
+    from src.market.pledges import pledge_summary
+
+    try:
+        return pledge_summary(sym)
+    except Exception:  # noqa: BLE001 - an unreadable pledge file must not break the stock page
+        logger.exception("pledge summary failed for %s", sym)
+        return None
 
 
 def fo_summary(bars: pd.DataFrame) -> dict | None:

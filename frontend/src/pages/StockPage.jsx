@@ -25,6 +25,7 @@ import { fetchAllTickers } from '../api/stocks'
 import { toTradingViewUrl } from '../utils/tradingViewSymbols'
 import { formatDate, formatPct } from '../utils/callFormat'
 import { formatNumber } from '../utils/marketFormat'
+import { PledgeCard } from '../components/stock/PledgeCard'
 import './stock-page.css'
 
 const TABS = [
@@ -163,6 +164,7 @@ export function StockPage() {
             <Card><p className="tab-note">No Investor call for this stock today. Calls cover the 500 most liquid stocks.</p></Card>
           )}
           {lots.length > 0 && <HoldingCard lots={lots} />}
+          <PledgeCard pledges={meta.data?.meta?.pledges} />
           {hasLegacy && (
             <Link className="legacy-link" to={`/research/stocks/${encodeURIComponent(watchKey)}`}>
               <FlaskConical size={14} aria-hidden="true" /> Retired Nifty 50 model (archive)

@@ -10,11 +10,12 @@ Site-wide market data for the web app (Nifty 500 + every stock with an Investor 
     python scripts/market.py snapshot             # the market snapshot the site loads
     python scripts/market.py news [--no-sentiment] [--retag]   # publisher RSS -> market_news (+ FinBERT, story groups)
     python scripts/market.py calendar             # NSE board-meeting calendar (results dates) + price reactions
+    python scripts/market.py pledges              # promoter pledge disclosures (SAST Reg 31), last 400 days
     python scripts/market.py positions            # review the user's holdings (My Positions) against today's prices
     python scripts/market.py status
 
 Exit codes (nightly): 0 fine, 1 prices or snapshot failed (the site shows yesterday's data),
-5 an optional step failed (indices, calendar, fundamentals, positions review or news; the site still updates).
+5 an optional step failed (indices, calendar, pledges, fundamentals, positions review or news; the site still updates).
 Exit codes (intraday): 0 fine, 5 news or calendar failed (the site keeps what it had).
 """
 
@@ -55,6 +56,7 @@ def nightly(args) -> int:
     from src.market.fundamentals import refresh_fundamentals
     from src.market.indices import update_indices
     from src.market.news_feeds import collect_news, score_sentiment
+    from src.market.pledges import refresh_pledges
     from src.market.prices import build_price_store
     from src.market.snapshot import build_snapshot
     from src.market.universe import refresh_nifty500
@@ -67,6 +69,7 @@ def nightly(args) -> int:
         results["prices"]["result"] = f"{len(frames)} stocks"
     step("indices", lambda: update_indices(start=_recent_start()), results)
     step("calendar", refresh_calendar, results)   # after prices + indices: it stores each results reaction
+    step("pledges", refresh_pledges, results)     # promoter pledge disclosures (stock-page warning)
     if not args.no_fundamentals:
         step("fundamentals", lambda: refresh_fundamentals(symbols, budget=args.fund_budget), results)
     step("snapshot", lambda: _snapshot_summary(build_snapshot(frames)), results)
@@ -144,6 +147,7 @@ def main():
     p.add_argument("--no-sentiment", action="store_true")
     p.add_argument("--retag", action="store_true", help="re-tag every stored article (after the tag rules change)")
     sub.add_parser("calendar")
+    sub.add_parser("pledges")
     sub.add_parser("positions")
     sub.add_parser("status")
     args = parser.parse_args()
@@ -186,6 +190,10 @@ def main():
         from src.market.events_calendar import refresh_calendar
 
         print(json.dumps(refresh_calendar(), indent=1))
+    elif args.cmd == "pledges":
+        from src.market.pledges import refresh_pledges
+
+        print(json.dumps(refresh_pledges(), indent=1))
     elif args.cmd == "positions":
         print(json.dumps(_review_positions(), indent=1))
     elif args.cmd == "status":
