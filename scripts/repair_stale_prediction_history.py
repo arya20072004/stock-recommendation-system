@@ -1,3 +1,5 @@
+import os
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import argparse
 import os
 import sys
@@ -49,7 +51,7 @@ def main():
 
     is_dry_run = not args.apply
 
-    load_dotenv("c:/Users/aryab/Coding/stock_recommendations/.env")
+    load_dotenv(os.path.join(PROJECT_ROOT, ".env"))
     MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
     client = MongoClient(MONGO_URI)
     db = client['stock_market_db']

@@ -1,0 +1,41 @@
+{
+  "audit_id": "AUDIT-PHASE-6-3S-PCR-HISTORICAL-SEMANTICS",
+  "parent_phase": "PHASE-6-3R",
+  "verdict": "RECONSTRUCTION_POLICY_NOT_VALIDATED",
+  "timestamp": "2026-10-07T07:35:00Z",
+  "target_specification": "SPEC-V2-TRAINER-FROZEN",
+  "canonical_feature_hash": "f0fa3983b0114cc63635a51f26ef954bd4f64b151ed81673aadadc857717d862",
+  "affected_tickers": [
+    "ETERNAL.NS",
+    "JIOFIN.NS",
+    "MAXHEALTH.NS"
+  ],
+  "ticker_classifications": {
+    "ETERNAL.NS": {
+      "classification": "CLASS D",
+      "reason": "NSE Derivatives options data begins on 2025-04-09 (368 sessions). Pre-inclusion raw options data does not exist.",
+      "first_pcr_date": "2025-04-09",
+      "missing_equity_sessions": 918
+    },
+    "JIOFIN.NS": {
+      "classification": "CLASS D",
+      "reason": "NSE introduced Jio Financial Services to the F&O segment on 2024-11-29. Prior to that date, no exchange options contracts existed in the market.",
+      "first_pcr_date": "2024-11-29",
+      "missing_equity_sessions": 318
+    },
+    "MAXHEALTH.NS": {
+      "classification": "CLASS D",
+      "reason": "NSE introduced Max Healthcare Institute to the F&O segment on 2024-11-29. Prior to that date, no exchange options contracts existed in the market.",
+      "first_pcr_date": "2024-11-29",
+      "missing_equity_sessions": 883
+    }
+  },
+  "zero_imputation_assessment": "NOT_SUPPORTED",
+  "zero_imputation_rationale": "PCR=0 mathematically denotes zero put contracts against positive call volume (extreme bullishness), creating an artificial regime signal over 300-900 historical sessions and inducing a discontinuous jump spike at listing date.",
+  "required_decision": "NO — HISTORICAL DATA IS INSUFFICIENT",
+  "next_phase_authorization": {
+    "phase_6_3t_authorized": false,
+    "phase_6_4_authorized": false,
+    "recommended_action": "REQUIRE DESIGN DECISION BEFORE RECONSTRUCTION"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "audit_id": "AUDIT-PHASE-6-3-READINESS",
+  "verdict": "BLOCKED",
+  "timestamp": "2026-10-07T07:03:47.599166+00:00",
+  "total_tickers_audited": 51,
+  "ready_tickers_count": 48,
+  "blocked_tickers_count": 3,
+  "ready_tickers": [
+    "ADANIENT.NS",
+    "ADANIPORTS.NS",
+    "APOLLOHOSP.NS",
+    "ASIANPAINT.NS",
+    "AXISBANK.NS",
+    "BAJAJ-AUTO.NS",
+    "BAJAJFINSV.NS",
+    "BAJFINANCE.NS",
+    "BEL.NS",
+    "BHARTIARTL.NS",
+    "BRITANNIA.NS",
+    "CIPLA.NS",
+    "COALINDIA.NS",
+    "DRREDDY.NS",
+    "EICHERMOT.NS",
+    "GRASIM.NS",
+    "HCLTECH.NS",
+    "HDFCBANK.NS",
+    "HDFCLIFE.NS",
+    "HEROMOTOCO.NS",
+    "HINDALCO.NS",
+    "HINDUNILVR.NS",
+    "ICICIBANK.NS",
+    "INDIGO.NS",
+    "INFY.NS",
+    "ITC.NS",
+    "JSWSTEEL.NS",
+    "KOTAKBANK.NS",
+    "LT.NS",
+    "M&M.NS",
+    "MARUTI.NS",
+    "NESTLEIND.NS",
+    "NTPC.NS",
+    "ONGC.NS",
+    "POWERGRID.NS",
+    "RELIANCE.NS",
+    "SBILIFE.NS",
+    "SBIN.NS",
+    "SHRIRAMFIN.NS",
+    "SUNPHARMA.NS",
+    "TATACONSUM.NS",
+    "TATASTEEL.NS",
+    "TCS.NS",
+    "TECHM.NS",
+    "TITAN.NS",
+    "TRENT.NS",
+    "ULTRACEMCO.NS",
+    "WIPRO.NS"
+  ],
+  "blocked_tickers": [
+    "ETERNAL.NS",
+    "JIOFIN.NS",
+    "MAXHEALTH.NS"
+  ],
+  "blocking_details": [
+    {
+      "ticker": "ETERNAL.NS",
+      "dataset_version": "34153fbfa3c3",
+      "valid_labeled_rows": 301,
+      "blocking_reason": "Insufficient labeled rows (301 < 400); Folds unconstructible (0/4 folds)"
+    },
+    {
+      "ticker": "JIOFIN.NS",
+      "dataset_version": "9bf5c9ecc22f",
+      "valid_labeled_rows": 385,
+      "blocking_reason": "Insufficient labeled rows (385 < 400); Folds unconstructible (0/4 folds)"
+    },
+    {
+      "ticker": "MAXHEALTH.NS",
+      "dataset_version": "ce15b79a513d",
+      "valid_labeled_rows": 385,
+      "blocking_reason": "Insufficient labeled rows (385 < 400); Folds unconstructible (0/4 folds)"
+    }
+  ],
+  "remediation_summary": {
+    "blocked_tickers": [
+      "ETERNAL.NS",
+      "JIOFIN.NS",
+      "MAXHEALTH.NS"
+    ],
+    "root_cause": "Active feature datasets (dataset_{ticker}_{version}.parquet) were truncated to 311, 395, 395 rows by historical V1 training runs, failing the 400-session sample sufficiency and 4-fold walk-forward split requirements.",
+    "remediation_path": "Full historical price data exists in MongoDB historical_data (ETERNAL: 1292 rows, MAXHEALTH: 1340 rows, JIOFIN: 777 rows). Pre-computed full datasets also exist in saved_features/ (ETERNAL v=95138f428631: 1155 rows, MAXHEALTH v=6687bf1b01c5: 1155 rows, JIOFIN v=0d2db96d5965: 667 rows). Phase 6.4 candidate dataset resolution must point to full historical datasets."
+  }
+}

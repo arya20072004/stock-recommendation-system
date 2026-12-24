@@ -1,15 +1,16 @@
 import os
+PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 import json
 import hashlib
 from datetime import datetime, timezone
 from pymongo import MongoClient
 import csv
 
-OUTPUT_DIR = "c:/Users/aryab/Coding/stock_recommendations/experiments/stock_pcr/selection_policy"
+OUTPUT_DIR = os.path.join(PROJECT_ROOT, "experiments", "stock_pcr", "selection_policy")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 import sys
-sys.path.append("c:/Users/aryab/Coding/stock_recommendations")
+sys.path.append(PROJECT_ROOT)
 from src.data.nifty50 import TICKERS
 
 def hash_string_sha256(s: str) -> str:
@@ -77,6 +78,7 @@ with open(os.path.join(OUTPUT_DIR, "preregistration_hash.txt"), "w") as f:
 # STAGE C — FROZEN SELECTION IMPLEMENTATION
 # ============================================================
 selector_script = f'''import os
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import json
 import logging
 from pymongo import MongoClient
@@ -86,12 +88,12 @@ import math
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-MODELS_DIR = "c:/Users/aryab/Coding/stock_recommendations/saved_models"
-FEATURES_DIR = "c:/Users/aryab/Coding/stock_recommendations/saved_features"
-OUTPUT_DIR = "{OUTPUT_DIR}"
+MODELS_DIR = os.path.join(PROJECT_ROOT, "saved_models")
+FEATURES_DIR = os.path.join(PROJECT_ROOT, "saved_features")
+OUTPUT_DIR = os.path.join(PROJECT_ROOT, "experiments", "stock_pcr", "selection_policy")
 
 import sys
-sys.path.append("c:/Users/aryab/Coding/stock_recommendations")
+sys.path.append(PROJECT_ROOT)
 from src.data.nifty50 import TICKERS
 from src.features.router import get_feature_pipeline_hash
 from src.ml.model_registry import hash_file_sha256
@@ -100,7 +102,7 @@ CURRENT_CANONICAL_HASH = get_feature_pipeline_hash("v1")
 
 def get_db():
     from dotenv import load_dotenv
-    load_dotenv("c:/Users/aryab/Coding/stock_recommendations/.env")
+    load_dotenv(os.path.join(PROJECT_ROOT, ".env"))
     MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
     client = MongoClient(MONGO_URI)
     return client["stock_market_db"]
@@ -340,6 +342,6 @@ write_csv("promotion_plan.csv", promotion_plan)
 print("Selection executed.")
 '''
 
-script_path = "c:/Users/aryab/Coding/stock_recommendations/scripts/select_canonical_candidates.py"
+script_path = os.path.join(PROJECT_ROOT, "scripts", "select_canonical_candidates.py")
 with open(script_path, "w") as f:
     f.write(selector_script)

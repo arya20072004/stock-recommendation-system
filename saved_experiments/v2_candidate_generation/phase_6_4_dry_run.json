@@ -1,0 +1,172 @@
+{
+  "phase": "PHASE_6_4_DRY_RUN",
+  "timestamp": "2026-10-07T10:15:01.140175+00:00",
+  "dry_run_status": "PASS",
+  "universe_id": "PROJECT_UNIVERSE_V1",
+  "universe_membership_hash": "658624a4136b1ebc0a229e07b8a59455df0edb62984e02fb4d21779023730011",
+  "universe_members_count": 51,
+  "preflight_safety_checks": {
+    "all_passed": true,
+    "total_checks": 30,
+    "passed_checks": 30,
+    "checks": {
+      "01_universe_members": {
+        "name": "51 PROJECT_UNIVERSE_V1 members discovered",
+        "passed": true,
+        "details": "51/51 members verified"
+      },
+      "02_datasets_discovered": {
+        "name": "51 Phase 6.3T datasets discovered on disk",
+        "passed": true,
+        "details": "51/51 datasets found"
+      },
+      "03_dataset_hashes_match": {
+        "name": "51 dataset hashes match manifests",
+        "passed": true,
+        "details": "All 51 SHA-256 hashes verified"
+      },
+      "04_feature_pipeline_hash": {
+        "name": "Feature pipeline hash matches canonical v1",
+        "passed": true,
+        "details": "Hash: f0fa3983b0114cc63635a51f26ef954bd4f64b151ed81673aadadc857717d862"
+      },
+      "05_feature_count_and_columns": {
+        "name": "51 datasets contain 57 canonical features",
+        "passed": true,
+        "details": "All 51 datasets contain 57 features in canonical order"
+      },
+      "06_h10_target_exists": {
+        "name": "H10 target exists in all datasets",
+        "passed": true,
+        "details": "Target present in 51/51 datasets"
+      },
+      "07_no_invalid_labels": {
+        "name": "All labels strictly in {0, 1, 2}",
+        "passed": true,
+        "details": "Labels strictly {0, 1, 2}"
+      },
+      "08_no_nan_or_inf": {
+        "name": "No NaN/Inf in required training columns",
+        "passed": true,
+        "details": "Zero NaNs/Infs verified"
+      },
+      "09_smote_disabled": {
+        "name": "SMOTE is False / permanently disabled",
+        "passed": true,
+        "details": "SMOTE == False enforced"
+      },
+      "10_weighting_strategy": {
+        "name": "Weighting is SQRT inverse-frequency",
+        "passed": true,
+        "details": "Strategy: sqrt_inverse_frequency"
+      },
+      "11_folds_count": {
+        "name": "Validation folds = 4",
+        "passed": true,
+        "details": "folds=4"
+      },
+      "12_purge_sessions": {
+        "name": "Purge sessions = 10",
+        "passed": true,
+        "details": "purge=10"
+      },
+      "13_calib_sessions": {
+        "name": "Calibration sessions = 60",
+        "passed": true,
+        "details": "calib=60"
+      },
+      "14_test_sessions": {
+        "name": "Test sessions = 60",
+        "passed": true,
+        "details": "test=60"
+      },
+      "15_theta_min": {
+        "name": "theta_min = 0.0100 (1.00%)",
+        "passed": true,
+        "details": "theta_min=0.01"
+      },
+      "16_alpha": {
+        "name": "alpha = 1.0",
+        "passed": true,
+        "details": "alpha=1.0"
+      },
+      "17_xgb_n_estimators": {
+        "name": "XGB n_estimators = 150",
+        "passed": true,
+        "details": "150"
+      },
+      "18_xgb_max_depth": {
+        "name": "XGB max_depth = 4",
+        "passed": true,
+        "details": "4"
+      },
+      "19_xgb_learning_rate": {
+        "name": "XGB learning_rate = 0.05",
+        "passed": true,
+        "details": "0.05"
+      },
+      "20_xgb_min_child_weight": {
+        "name": "XGB min_child_weight = 8",
+        "passed": true,
+        "details": "8"
+      },
+      "21_xgb_subsample": {
+        "name": "XGB subsample = 0.80",
+        "passed": true,
+        "details": "0.8"
+      },
+      "22_xgb_colsample_bytree": {
+        "name": "XGB colsample_bytree = 0.80",
+        "passed": true,
+        "details": "0.8"
+      },
+      "23_xgb_reg_lambda": {
+        "name": "XGB reg_lambda = 5.0",
+        "passed": true,
+        "details": "5.0"
+      },
+      "24_xgb_reg_alpha": {
+        "name": "XGB reg_alpha = 1.0",
+        "passed": true,
+        "details": "1.0"
+      },
+      "25_xgb_gamma": {
+        "name": "XGB gamma = 0.0",
+        "passed": true,
+        "details": "0.0"
+      },
+      "26_xgb_random_state": {
+        "name": "XGB random_state = 42",
+        "passed": true,
+        "details": "42"
+      },
+      "27_xgb_n_jobs": {
+        "name": "XGB n_jobs = 1",
+        "passed": true,
+        "details": "1"
+      },
+      "28_calibration_method": {
+        "name": "Calibration method = temperature_scaling",
+        "passed": true,
+        "details": "method=temperature_scaling"
+      },
+      "29_candidate_output_isolated": {
+        "name": "Candidate output path isolated from saved_models/",
+        "passed": true,
+        "details": "Output dir: saved_models_v2_candidates"
+      },
+      "30_candidate_registry_isolated": {
+        "name": "Candidate registry isolated from production model_registry collection",
+        "passed": true,
+        "details": "Target collection: candidate_model_registry"
+      }
+    }
+  },
+  "config_hash": "f5f7aa9045fc2d0a66eb29f8488d7bf0c59cf1dff0c49915225f67399a5ea6f4",
+  "git_commit": "eae3c1bd5fa735cede2699a167a35bfec5bb095a",
+  "total_planned_candidates": 51,
+  "models_fitted": 0,
+  "candidate_output_dir": "saved_models_v2_candidates",
+  "candidate_registry_collection": "candidate_model_registry",
+  "manual_training_command": "python -m src.ml.candidate_runner --all"
+}

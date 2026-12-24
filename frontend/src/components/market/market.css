@@ -1,0 +1,75 @@
+/* Shared pieces for pages built on the market snapshot: stock tables, sparklines, percent text. */
+
+.sparkline { display: block; flex-shrink: 0; overflow: visible; }
+.sparkline path { stroke: var(--color-chart-flat, var(--color-text-muted)); }
+.sparkline--up path { stroke: var(--color-chart-up); }
+.sparkline--down path { stroke: var(--color-chart-down); }
+.sparkline--empty { display: inline-block; }
+
+.text-flat { color: var(--color-text-muted); }
+.cell-muted { color: var(--color-text-muted); font-size: var(--text-xs); }
+.cell-strong { color: var(--color-text-primary); font-weight: var(--weight-semibold); }
+
+.stock-link { display: inline-grid; gap: 0.0625rem; min-width: 0; max-width: 14rem; color: inherit; text-decoration: none; }
+.stock-link__symbol { color: var(--color-text-primary); font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+.stock-link__name { overflow: hidden; color: var(--color-text-muted); font-size: var(--text-xs); text-overflow: ellipsis; white-space: nowrap; }
+.stock-link__name--full { overflow: visible; }
+.stock-link:hover .stock-link__symbol { color: var(--color-interaction-primary); text-decoration: underline; }
+
+.level-cell { display: inline-grid; justify-items: end; gap: 0.0625rem; }
+.level-cell > .mono:first-child { color: var(--color-text-primary); }
+.level-cell > .mono:last-child { font-size: var(--text-xs); }
+
+.trend-cell { display: inline-flex; gap: 0.25rem; }
+.trend-pill { display: inline-flex; align-items: center; gap: 0.125rem; padding: 0.0625rem 0.375rem; color: var(--color-down); background: var(--color-surface-subtle); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-pill); font-size: 0.6875rem; font-weight: var(--weight-semibold); white-space: nowrap; }
+.trend-pill--on { color: var(--color-up); }
+
+/* ---------------------------------------------------------------- table */
+.stock-table__scroll { overflow-x: auto; min-width: 0; -webkit-overflow-scrolling: touch; }
+.stock-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--text-sm); }
+.stock-table th, .stock-table td { padding: 0.625rem var(--space-3); border-bottom: 1px solid var(--color-border-subtle); text-align: left; vertical-align: middle; white-space: nowrap; }
+.stock-table th:first-child, .stock-table td:first-child { padding-left: var(--space-4); }
+.stock-table th:last-child, .stock-table td:last-child { padding-right: var(--space-4); }
+.stock-table--dense th, .stock-table--dense td { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+.stock-table thead th { position: sticky; top: 0; z-index: 2; color: var(--color-text-muted); background: var(--color-surface-subtle); font-size: var(--text-xs); font-weight: var(--weight-semibold); }
+.stock-table th.num, .stock-table td.num { text-align: right; }
+.stock-table th button { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0; color: inherit; background: none; border: 0; font: inherit; cursor: pointer; white-space: nowrap; }
+.stock-table th.num button { flex-direction: row-reverse; }
+.stock-table th button svg { opacity: 0.45; }
+.stock-table th button:hover, .stock-table th button.is-sorted { color: var(--color-text-primary); }
+.stock-table th button.is-sorted svg { opacity: 1; }
+.stock-table .is-sticky { position: sticky; left: 0; z-index: 1; background: var(--color-surface-default); }
+.stock-table thead .is-sticky { z-index: 3; background: var(--color-surface-subtle); }
+.stock-table tbody tr:hover td { background: var(--color-surface-hover); }
+.stock-table tbody tr.is-selectable { cursor: pointer; }
+.stock-table tbody tr.is-selected td { background: var(--color-interaction-selected); }
+.stock-table tbody tr:last-child td { border-bottom: 0; }
+.stock-table__empty { margin: 0; padding: var(--space-8) var(--space-4); color: var(--color-text-muted); font-size: var(--text-sm); text-align: center; }
+
+@media (max-width: 767px) {
+  .stock-table th, .stock-table td { padding: 0.5rem var(--space-2); }
+  .stock-table th:first-child, .stock-table td:first-child { padding-left: var(--space-3); }
+  .stock-link { max-width: 9rem; }
+  /* Pinned stock column gets a hairline so scrolled numbers don't look attached to it. */
+  .stock-table .is-sticky { box-shadow: 1px 0 0 var(--color-border-subtle); }
+}
+
+/* ---------------------------------------------------------------- shared page bits */
+.chip-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.chip { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2rem; padding: 0 0.75rem; color: var(--color-text-secondary); background: var(--color-surface-default); border: 1px solid var(--color-border-default); border-radius: var(--radius-pill); font-size: var(--text-xs); font-weight: var(--weight-semibold); white-space: nowrap; cursor: pointer; }
+.chip:hover { color: var(--color-text-primary); border-color: var(--color-border-strong); }
+.chip[aria-pressed="true"] { color: var(--color-interaction-primary); background: var(--color-interaction-selected); border-color: transparent; }
+.chip__count { color: var(--color-text-muted); font-weight: var(--weight-medium); }
+
+.stat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--space-3); }
+.stat-tile { display: grid; gap: 0.25rem; padding: var(--space-4); background: var(--color-surface-default); border: 1px solid var(--color-border-default); border-radius: var(--radius-lg); min-width: 0; }
+.stat-tile__label { color: var(--color-text-muted); font-size: var(--text-xs); font-weight: var(--weight-medium); }
+.stat-tile__value { color: var(--color-text-primary); font-size: var(--text-xl); font-weight: var(--weight-semibold); letter-spacing: -0.01em; }
+.stat-tile__sub { color: var(--color-text-muted); font-size: var(--text-xs); }
+
+.panel-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-4) var(--space-4) var(--space-3); }
+.panel-head h2 { margin: 0; color: var(--color-text-primary); font-size: var(--text-md, 1rem); font-weight: var(--weight-semibold); }
+.panel-head p { margin: 0.125rem 0 0; color: var(--color-text-muted); font-size: var(--text-xs); }
+.panel { padding: 0; overflow: hidden; min-width: 0; }
+.panel-foot { padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-border-subtle); color: var(--color-text-muted); font-size: var(--text-xs); }
+.sparkline.sparkline--neutral path { stroke: var(--color-text-muted); }

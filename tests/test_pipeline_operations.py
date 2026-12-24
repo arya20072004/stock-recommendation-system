@@ -250,7 +250,8 @@ def test_existing_valid_lock_blocked(mock_notify, pipeline):
 
 @patch("src.pipeline.daily.notify")
 def test_fatal_api_health_failure(mock_notify, pipeline):
-    """Test 16: Fatal API-health failure FAILED exit 1."""
+    """Test 16: Fatal API-health failure FAILED exit 1 (the stage only runs with --legacy-predictions)."""
+    pipeline.legacy_predictions = True
     pipeline.acquire_lock = MagicMock()
     pipeline.resolve_trading_session = MagicMock()
     pipeline.collect_market_data = MagicMock()

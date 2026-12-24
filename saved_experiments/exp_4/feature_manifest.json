@@ -1,0 +1,95 @@
+{
+  "regime_features": [
+    {
+      "feature_name": "vix_regime",
+      "feature_group": "regime",
+      "formula": "(vix_level > 18.0).astype(float)",
+      "source_features": [
+        "vix_level"
+      ],
+      "lookback_window": "Point-in-time closing level",
+      "market_calendar": "NSE",
+      "availability_timestamp": "session t close",
+      "shift_alignment_rule": "Direct point-in-time from canonical macro alignment",
+      "expected_semantics": "Elevated market volatility / regime stress indicator",
+      "leakage_status": "none"
+    },
+    {
+      "feature_name": "macro_drag",
+      "feature_group": "regime",
+      "formula": "((market_regime == 0) & (nifty_ret_20d < 0)).astype(float)",
+      "source_features": [
+        "market_regime",
+        "nifty_ret_20d"
+      ],
+      "lookback_window": "20 sessions (rolling return and 200 SMA)",
+      "market_calendar": "NSE",
+      "availability_timestamp": "session t close (market_regime lagged 1 session)",
+      "shift_alignment_rule": "Uses lagged market_regime and 20d return prior to session t",
+      "expected_semantics": "Compound bearish macro drag condition",
+      "leakage_status": "none"
+    },
+    {
+      "feature_name": "nifty_trend_strength",
+      "feature_group": "regime",
+      "formula": "clip(nifty_ret_20d / nifty_vol_10d, -10, 10)",
+      "source_features": [
+        "nifty_ret_20d",
+        "nifty_vol_10d"
+      ],
+      "lookback_window": "20 sessions return, 10 sessions volatility",
+      "market_calendar": "NSE",
+      "availability_timestamp": "session t close",
+      "shift_alignment_rule": "Standardized rolling trailing metrics prior to target",
+      "expected_semantics": "Volatility-adjusted directional trend momentum of benchmark",
+      "leakage_status": "none"
+    }
+  ],
+  "antidip_features": [
+    {
+      "feature_name": "rsi_x_regime",
+      "feature_group": "anti_dip",
+      "formula": "rsi * market_regime",
+      "source_features": [
+        "rsi",
+        "market_regime"
+      ],
+      "lookback_window": "14 sessions RSI * 200 SMA regime",
+      "market_calendar": "NSE",
+      "availability_timestamp": "session t close",
+      "shift_alignment_rule": "Trailing stock technicals interacted with macro state",
+      "expected_semantics": "Modulates stock momentum by whether broader market supports trend",
+      "leakage_status": "none"
+    },
+    {
+      "feature_name": "oversold_in_downtrend",
+      "feature_group": "anti_dip",
+      "formula": "((rsi < 35.0) & (market_regime == 0)).astype(float)",
+      "source_features": [
+        "rsi",
+        "market_regime"
+      ],
+      "lookback_window": "14 sessions RSI, 200 SMA regime",
+      "market_calendar": "NSE",
+      "availability_timestamp": "session t close",
+      "shift_alignment_rule": "Direct boolean interaction",
+      "expected_semantics": "Flags high-risk falling-knife / oversold dip in hostile market",
+      "leakage_status": "none"
+    },
+    {
+      "feature_name": "anti_dip_drag",
+      "feature_group": "anti_dip",
+      "formula": "max(0.0, 50.0 - rsi) * macro_drag",
+      "source_features": [
+        "rsi",
+        "macro_drag"
+      ],
+      "lookback_window": "14 sessions RSI * compound macro drag",
+      "market_calendar": "NSE",
+      "availability_timestamp": "session t close",
+      "shift_alignment_rule": "Continuous penalty interaction",
+      "expected_semantics": "Graded penalty for dip-buying severity during macro headwinds",
+      "leakage_status": "none"
+    }
+  ]
+}

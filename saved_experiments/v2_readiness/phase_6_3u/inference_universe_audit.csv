@@ -1,0 +1,4 @@
+component,file_and_line,behavior,dynamic_resolution,failure_mode,impact_of_stale_universe
+OHLCV Integrity Gate,src/pipeline/daily.py:477-489,Fails closed if len(historical_data) != len(TICKERS) or any ticker missing,NO (static hardcoded 51),Hard crash (RuntimeError: Missing tickers) if any of 51 is absent,Blocks entire pipeline if an omitted stock is expected or stale stock fails download
+Prediction Generation Loop,src/ml/history.py:423-446,Iterates strictly over TICKERS; requires active bundle for every ticker,NO (static hardcoded 51),Fails closed if active bundle missing for any ticker in TICKERS,Newly added ticker without trained model crashes the daily prediction run
+Auxiliary Data Collection,"src/data/pcr_builder.py, news_collector.py",Collects PCR and news keywords for TICKERS / SEARCH_TERMS,NO (static hardcoded 51),Degraded stage or empty PCR if ticker lacks F&O contracts,Generates invalid/empty auxiliary features for non-eligible tickers

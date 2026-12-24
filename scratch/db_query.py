@@ -1,11 +1,12 @@
 import os
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import sys
 import pandas as pd
 from pymongo import MongoClient
 from dotenv import load_dotenv
 
-sys.path.insert(0, r"c:\Users\aryab\Coding\stock_recommendations")
-load_dotenv(r"c:\Users\aryab\Coding\stock_recommendations\.env")
+sys.path.insert(0, PROJECT_ROOT)
+load_dotenv(os.path.join(PROJECT_ROOT, ".env"))
 
 mongo_uri = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
 client = MongoClient(mongo_uri)

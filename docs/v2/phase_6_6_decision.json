@@ -1,0 +1,66 @@
+{
+  "phase": "PHASE_6.6_POST_PHASE_6_5_ADJUDICATION",
+  "evaluation_target": "V2 Candidate Cohort vs V1 Incumbent Cohort",
+  "timestamp": "2026-10-07T11:13:36.259429+00:00",
+  "verdict": "DECISION_LAYER_STUDY_AUTHORIZED_WITH_NEW_EVALUATION_REQUIRED",
+  "v2_status": "REJECTED_FOR_PRODUCTION_PROMOTION",
+  "production_status": "V1_REMAINS_ACTIVE_AND_AUTHORITATIVE",
+  "replay_status": "FROZEN_REPLAY_1083_PROTECTED_AS_HISTORICAL_BENCHMARK_NO_OPTIMIZATION_PERMITTED",
+  "model_layer_assessment": {
+    "status": "VALID_PROBABILISTIC_IMPROVEMENT_WITH_REGIME_RESIDUALS",
+    "raw_balanced_accuracy_delta": "+0.0387",
+    "raw_macro_f1_delta": "+0.0275",
+    "ece_reduction": "-0.1541 (0.1341 vs 0.2882, -53.5%)",
+    "brier_reduction": "-0.1443 (0.7147 vs 0.8590, -16.8%)",
+    "log_loss_reduction": "-0.2881 (1.1917 vs 1.4798, -19.5%)",
+    "unresolved_model_defects": [
+      "Pro-cyclical dip buying in severe correction regime (21.95% BUY rate during crash)",
+      "Ticker-level variance in 8 regressing stocks (DRREDDY, BEL, ICICIBANK)"
+    ]
+  },
+  "decision_layer_assessment": {
+    "status": "IMPEDANCE_MISMATCH_WITH_CALIBRATED_PROBABILITIES",
+    "legacy_gate_threshold": "0.40 (inherited from uncalibrated V1)",
+    "calibrated_mean_confidence": "0.4074 (vs uncalibrated V1 0.5468)",
+    "gated_hold_rate": "77.65% (excessive low-pass filtering)",
+    "gated_sell_recall": "5.39% (short signal paralysis)",
+    "gated_macro_f1_delta": "+0.0094 (down from raw +0.0275)",
+    "root_cause": "Uniform 0.40 threshold suppresses well-calibrated 3-class probabilities that naturally hover near 0.35-0.39 during market uncertainty."
+  },
+  "gate_assessment": {
+    "gates_evaluated": 8,
+    "gates_passed": 1,
+    "gates_failed": 7,
+    "verdict_impact": "Mandatory failure of promotion criteria under frozen protocol."
+  },
+  "calibration_assessment": {
+    "calibrator_type": "Temperature Scaling (60-session expanding walk-forward)",
+    "effect": "Statistically proven calibration improvement (p=0.000), but unintended consequence of probability compression relative to legacy static threshold."
+  },
+  "regime_assessment": {
+    "consolidation": "Candidate demonstrated positive capital protection (BUY return +1.39% vs V1 -0.20%)",
+    "severe_correction": "Both models suffered from gated short paralysis; candidate model exhibits mean-reversion bias in technical features"
+  },
+  "future_experiment_authorized": true,
+  "experiment_type_if_authorized": "DECISION_LAYER_ONLY_ON_FROZEN_V2_MODELS",
+  "new_evaluation_required": true,
+  "frozen_assets": [
+    "V1 production models (saved_models/)",
+    "V2 candidate model weights and calibrators (saved_models_v2_candidates/)",
+    "Canonical 57-feature pipeline (f0fa3983b0114cc63635a51f26ef954bd4f64b151ed81673aadadc857717d862)",
+    "Fixed project universe (PROJECT_UNIVERSE_V1, 51 tickers)",
+    "Frozen replay dataset (saved_evaluations/frozen_replay_1083.parquet)",
+    "Model registry (model_registry.db)",
+    "Prediction history and settlement state"
+  ],
+  "prohibited_actions": [
+    "DO NOT optimize decision thresholds on the 1083 replay",
+    "DO NOT retrain V2 candidate models",
+    "DO NOT retrain V1 models",
+    "DO NOT modify production feature engineering",
+    "DO NOT promote V2 candidates to production",
+    "DO NOT modify ACTIVE status in model_registry",
+    "DO NOT launch EXP-6 automatically without an approved protocol"
+  ],
+  "next_phase": "PHASE_7_DECISION_LAYER_DESIGN_AND_NEW_EVALUATION_PROTOCOL"
+}

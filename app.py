@@ -34,6 +34,14 @@ for sector, sector_tickers in NIFTY500_SECTOR_MAP.items():
         TICKER_TO_SECTOR[t] = sector
 
 
+# --- INVESTOR CALLS, POSITION ADVISOR, MARKET DATA (read-only blueprints: src/calls/api.py, src/market/api.py) ---
+from src.calls.api import bp as calls_bp  # noqa: E402
+app.register_blueprint(calls_bp)
+from src.market.api import bp as market_bp  # noqa: E402
+app.register_blueprint(market_bp)
+from src.positions.api import bp as positions_bp  # noqa: E402
+app.register_blueprint(positions_bp)
+
 # --- DATABASE & MODEL LOADING ---
 client = MongoClient(MONGO_URI)
 db = client['stock_market_db']

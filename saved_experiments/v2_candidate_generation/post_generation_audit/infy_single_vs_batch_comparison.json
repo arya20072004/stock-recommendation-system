@@ -1,0 +1,26 @@
+{
+  "ticker": "INFY.NS",
+  "candidate_id": "v2_cand_INFY_f5f7aa90_9afa3d4a",
+  "single_ticker_reported_metrics": {
+    "accuracy": 0.4833,
+    "balanced_accuracy": 0.4025,
+    "macro_f1": 0.3761,
+    "log_loss": 1.0802,
+    "ece": 0.124
+  },
+  "batch_run_manifest_metrics": {
+    "accuracy": 0.4833,
+    "balanced_accuracy": 0.4025,
+    "macro_f1": 0.3761,
+    "log_loss": 1.0802,
+    "ece": 0.124
+  },
+  "metrics_match_exactly": true,
+  "artifact_hashes": {
+    "model_json_hash": "890410f1d72e1e0ad4cb1c0376139a3d4a41246b8718c5d9141128d8db855ed3",
+    "model_joblib_hash": "7d12adda3f9d9bb34b8aed10b0cc74a83e6420acff8d3967e181588dbf0b4502",
+    "manifest_hash": "e6cd3b26b87a00a1567b9137822b4f7d406b514871803bfb357873ab5d360583"
+  },
+  "single_vs_batch_identity": "The single-ticker execution and batch execution invoked the exact same deterministic training function (train_ticker('INFY.NS')) with identical random_state=42, n_jobs=1, and identical Phase 6.3T dataset. The candidate artifacts in saved_models_v2_candidates/INFY.NS/ contain the identical model and identical validation metrics down to machine precision. The batch run was fully idempotent.",
+  "verdict": "IDENTICAL_DETERMINISTIC_ARTIFACT"
+}

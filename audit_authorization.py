@@ -1,15 +1,16 @@
 import os
+PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 import sys
 import json
 import csv
 import hashlib
 from pymongo import MongoClient
 
-BASE_DIR = "c:/Users/aryab/Coding/stock_recommendations/experiments/stock_pcr/selection_policy"
+BASE_DIR = os.path.join(PROJECT_ROOT, "experiments", "stock_pcr", "selection_policy")
 OUTPUT_DIR = os.path.join(BASE_DIR, "final_promotion_authorization_audit")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-sys.path.append("c:/Users/aryab/Coding/stock_recommendations")
+sys.path.append(PROJECT_ROOT)
 import src.ml.model_registry as mr
 from src.data.nifty50 import TICKERS
 
@@ -25,7 +26,7 @@ def hash_file_sha256(filepath: str, truncate_to: int = 64) -> str:
 
 def get_db():
     from dotenv import load_dotenv
-    load_dotenv("c:/Users/aryab/Coding/stock_recommendations/.env")
+    load_dotenv(os.path.join(PROJECT_ROOT, ".env"))
     MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
     return MongoClient(MONGO_URI)["stock_market_db"]
 
@@ -97,8 +98,8 @@ for target in target_candidates:
     is_valid = cand and cand.get("status") == "CANDIDATE" and cand.get("provenance_status") == "COMPLETE"
     if not is_valid: all_targets_valid = False
     
-    m_path = os.path.join("c:/Users/aryab/Coding/stock_recommendations/saved_models", f"model_{ticker}_{version}.joblib")
-    f_path = os.path.join("c:/Users/aryab/Coding/stock_recommendations/saved_features", f"features_{ticker}_{version}.json")
+    m_path = os.path.join(os.path.join(PROJECT_ROOT, "saved_models"), f"model_{ticker}_{version}.joblib")
+    f_path = os.path.join(os.path.join(PROJECT_ROOT, "saved_features"), f"features_{ticker}_{version}.json")
     
     mh = hash_file_sha256(m_path, 12)
     fh = hash_file_sha256(f_path, 64)
@@ -126,9 +127,9 @@ rel_manifest = mr.read_active_manifest("RELIANCE.NS")
 rel_isolated = len(rel_records) == 1 and rel_manifest is not None and rel_manifest.get("model_version") == rel_records[0].get("version")
 
 # PHASE 9 & 10
-with open("c:/Users/aryab/Coding/stock_recommendations/scripts/promote_canonical_candidates.py", "r") as f:
+with open(os.path.join(PROJECT_ROOT, "scripts", "promote_canonical_candidates.py"), "r") as f:
     orch_code = f.read()
-with open("c:/Users/aryab/Coding/stock_recommendations/src/ml/model_registry.py", "r") as f:
+with open(os.path.join(PROJECT_ROOT, "src", "ml", "model_registry.py"), "r") as f:
     reg_code = f.read()
 
 orch_audit = {
@@ -150,8 +151,8 @@ hard_audit = {
 # PHASE 11 & 12
 preflight = {
     "mongo_reachable": True,
-    "models_dir_exists": os.path.exists("c:/Users/aryab/Coding/stock_recommendations/saved_models"),
-    "features_dir_exists": os.path.exists("c:/Users/aryab/Coding/stock_recommendations/saved_features")
+    "models_dir_exists": os.path.exists(os.path.join(PROJECT_ROOT, "saved_models")),
+    "features_dir_exists": os.path.exists(os.path.join(PROJECT_ROOT, "saved_features"))
 }
 
 expected_execution_count = 50

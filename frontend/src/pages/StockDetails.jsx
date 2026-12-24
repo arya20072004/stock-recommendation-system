@@ -1,6 +1,7 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { RetiredModelNotice } from '../components/common/RetiredModelNotice'
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { ArrowDownRight, ArrowLeft, ArrowUpRight, Star, ExternalLink, Newspaper, History, BrainCircuit } from 'lucide-react'
+import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, CandlestickChart, ExternalLink, Star, Newspaper, History, BrainCircuit } from 'lucide-react'
 import { Badge } from '../components/common/Badge'
 import { Button } from '../components/common/Button'
 import { Card } from '../components/common/Card'
@@ -11,7 +12,6 @@ import { UnavailableState } from '../components/common/UnavailableState'
 import { ConfidenceBar } from '../components/recommendations/ConfidenceBar'
 // SignalIndicator already imported from common
 import { RiskBadge } from '../components/recommendations/RiskBadge'
-import { TradingViewAdvancedChart } from '../components/tradingview/TradingViewAdvancedChart'
 import { SentimentIndicator } from '../components/common/SentimentIndicator'
 import { DataTable } from '../components/common/DataTable'
 import { MobileDataCard } from '../components/common/MobileDataCard'
@@ -21,11 +21,13 @@ import { PredictionStatus } from '../components/common/PredictionStatus'
 import { useWatchlist } from '../context/WatchlistContext'
 import { fetchStockDetails } from '../api/stocks'
 import { fetchNews } from '../api/news'
+import { fetchStockCall } from '../api/calls'
+import { InvestorCallCard } from '../components/calls/InvestorCallCard'
+import { StockKeyStats, StockSnapshotHeader } from '../components/stocks/StockSnapshotSummary'
+import { useStockRow } from '../hooks/useMarket'
 import { directionForValue, formatCurrency, formatPercent, formatSectorName } from '../utils/formatters'
-import '../components/tradingview/tradingview.css'
 import './stock-details.css'
 
-const PriceChart = lazy(() => import('../components/charts/PriceChart').then(m => ({ default: m.PriceChart })))
 
 const signalTones = { BUY: 'positive', HOLD: 'warning', SELL: 'negative', UNCERTAIN: 'neutral' }
 
@@ -34,7 +36,7 @@ function formatDate(isoString) {
   try {
     const d = new Date(isoString)
     return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(d)
-  } catch (e) {
+  } catch {
     return '—'
   }
 }
@@ -42,15 +44,15 @@ function formatDate(isoString) {
 export function StockDetails() {
   const { ticker } = useParams()
   const navigate = useNavigate()
-  const decodedTicker = decodeURIComponent(ticker)
+  // Site links use NSE symbols (TATACHEM); the legacy Nifty 50 API uses Yahoo tickers (TATACHEM.NS).
+  const rawTicker = decodeURIComponent(ticker)
+  const decodedTicker = rawTicker.includes('.') ? rawTicker : `${rawTicker.toUpperCase()}.NS`
+  const snapshotRow = useStockRow(decodedTicker)
 
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [range, setRange] = useState('1Y')
-  const [chartLoading, setChartLoading] = useState(false)
   const [error, setError] = useState(null)
   const [notFound, setNotFound] = useState(false)
-  const [chartMode, setChartMode] = useState('stockintel') // 'stockintel' | 'tradingview'
 
   const { isInWatchlist, toggleWatchlist } = useWatchlist()
   const saved = isInWatchlist(decodedTicker)
@@ -59,6 +61,7 @@ export function StockDetails() {
   const [news, setNews] = useState({ data: [], loading: true, error: false })
   const [history, setHistory] = useState({ data: [], loading: true, error: false })
   const [modelIntel, setModelIntel] = useState({ data: null, loading: true, error: false })
+  const [investorCall, setInvestorCall] = useState({ data: null, spec: null, loading: true })
 
   useEffect(() => {
     let active = true
@@ -69,10 +72,7 @@ export function StockDetails() {
         setError(null)
         setNotFound(false)
         const res = await fetchStockDetails(decodedTicker, '1Y')
-        if (active) {
-          setData(res)
-          setRange('1Y')
-        }
+        if (active) setData(res)
       } catch (err) {
         if (active) {
           if (err.status === 404) setNotFound(true)
@@ -103,22 +103,13 @@ export function StockDetails() {
       .then(res => { if (active) setModelIntel({ data: res, loading: false, error: false }) })
       .catch(() => { if (active) setModelIntel({ data: null, loading: false, error: true }) })
 
+    setInvestorCall({ data: null, spec: null, loading: true })
+    fetchStockCall(decodedTicker)
+      .then(res => { if (active) setInvestorCall({ data: res.data, spec: res.meta?.spec, loading: false }) })
+      .catch(() => { if (active) setInvestorCall({ data: null, spec: null, loading: false }) })
+
     return () => { active = false }
   }, [decodedTicker])
-
-  const handleRangeChange = async (newRange) => {
-    if (newRange === range) return
-    try {
-      setChartLoading(true)
-      const res = await fetchStockDetails(decodedTicker, newRange)
-      setData(res)
-      setRange(newRange)
-    } catch (err) {
-      console.error('Failed to change range', err)
-    } finally {
-      setChartLoading(false)
-    }
-  }
 
   const goBack = () => {
     if (window.history.length > 1) {
@@ -135,6 +126,31 @@ export function StockDetails() {
         <LoadingState label={`Loading data for ${decodedTicker}...`} />
       </div>
     )
+  }
+
+  if (notFound && snapshotRow.data) {
+    // Not one of the 51 legacy-model stocks: show the market snapshot and the Investor call.
+    return (
+      <div className="stock-details">
+        <button className="back-link" onClick={goBack}><ArrowLeft size={16} aria-hidden="true" />Back</button>
+        <StockSnapshotHeader row={snapshotRow.data} />
+        <div className="details-layout">
+          <div className="details-main"><StockKeyStats row={snapshotRow.data} /></div>
+          <div className="details-sidebar">
+            {investorCall.data && (
+              <section aria-labelledby="investor-call-heading">
+                <h2 id="investor-call-heading" className="section-label">Investor call · about 3 months</h2>
+                <InvestorCallCard call={investorCall.data} spec={investorCall.spec} />
+              </section>
+            )}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (notFound && snapshotRow.isLoading) {
+    return <div className="stock-details"><LoadingState label={`Loading ${rawTicker}...`} /></div>
   }
 
   if (notFound) {
@@ -157,7 +173,7 @@ export function StockDetails() {
 
   if (!data) return null
 
-  const { company, market, prediction, chartData } = data
+  const { company, market, prediction } = data
   const direction = directionForValue(market.day_change_pct)
   const MovementIcon = direction === 'negative' ? ArrowDownRight : ArrowUpRight
 
@@ -174,6 +190,7 @@ export function StockDetails() {
   return (
     <div className="stock-details fade-in">
       <button className="back-link" onClick={goBack}><ArrowLeft size={16} aria-hidden="true" />Back</button>
+      <RetiredModelNotice />
 
       {/* ── Stock Header ── */}
       <header className="stock-header">
@@ -232,39 +249,26 @@ export function StockDetails() {
             )}
           </section>
 
-          {/* ── Chart ── */}
-          <section aria-labelledby="chart-heading">
-            <div className="section-heading">
-              <h2 id="chart-heading">Price chart</h2>
-              <div className="chart-mode-toggle" role="radiogroup" aria-label="Chart data source">
-                <button
-                  type="button"
-                  className={`chart-mode-toggle__btn ${chartMode === 'stockintel' ? 'chart-mode-toggle__btn--active' : ''}`}
-                  onClick={() => setChartMode('stockintel')}
-                  role="radio"
-                  aria-checked={chartMode === 'stockintel'}
-                >StockIntel Data</button>
-                <button
-                  type="button"
-                  className={`chart-mode-toggle__btn ${chartMode === 'tradingview' ? 'chart-mode-toggle__btn--active' : ''}`}
-                  onClick={() => setChartMode('tradingview')}
-                  role="radio"
-                  aria-checked={chartMode === 'tradingview'}
-                >TradingView</button>
-              </div>
+          {/* ── Chart: the stock page draws it (candles, volume, call levels) ── */}
+          <Card className="legacy-chart-link">
+            <CandlestickChart size={22} aria-hidden="true" />
+            <div>
+              <h2>Price chart</h2>
+              <p>The chart, with candles, volume, the Investor call's stop-loss and target, and financials, is on the stock page.</p>
             </div>
-
-            {chartMode === 'stockintel' ? (
-              <Suspense fallback={<LoadingState label="Loading price chart" />}>
-                <PriceChart chartData={chartData} range={range} onRangeChange={handleRangeChange} loading={chartLoading} direction={direction} />
-              </Suspense>
-            ) : (
-              <TradingViewAdvancedChart ticker={decodedTicker} />
-            )}
-          </section>
+            <Link className="section-link" to={`/stocks/${encodeURIComponent(decodedTicker.replace(/\.NS$/, ''))}`}>Open the stock page<ArrowRight size={14} aria-hidden="true" /></Link>
+          </Card>
         </div>
 
         <div className="details-sidebar">
+          {/* ── Investor call (3-month plan with stop-loss / target) ── */}
+          {investorCall.data && (
+            <section aria-labelledby="investor-call-heading">
+              <h2 id="investor-call-heading" className="section-label">Investor call · about 3 months</h2>
+              <InvestorCallCard call={investorCall.data} spec={investorCall.spec} />
+            </section>
+          )}
+
           {/* ── Model Signal (Desktop) ── */}
           <section aria-labelledby="signal-heading" className="desktop-only">
             <h2 id="signal-heading" className="section-label">Model signal</h2>
@@ -410,7 +414,7 @@ export function StockDetails() {
           <h2 id="news-heading" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <Newspaper size={18} /> Related News
           </h2>
-          <Link to={`/news?ticker=${decodedTicker}`} className="view-all-link">View all</Link>
+          <Link to={`/stocks/${encodeURIComponent(decodedTicker.replace(/\.NS$/, ''))}?tab=news`} className="view-all-link">All news on this stock</Link>
         </div>
         
         {news.loading ? (
@@ -425,7 +429,9 @@ export function StockDetails() {
                   <SentimentIndicator sentiment={item.sentiment} />
                   <time dateTime={item.published_at}>{formatDate(item.published_at)}</time>
                 </div>
-                <Link to={`/news/${item.id}`}><h3>{item.headline}</h3></Link>
+                {item.url
+                  ? <a href={item.url} target="_blank" rel="noopener noreferrer"><h3>{item.headline} <ExternalLink size={13} aria-hidden="true" /></h3></a>
+                  : <h3>{item.headline}</h3>}
                 <div className="stock-news-item__source">Source: {item.source}</div>
               </Card>
             ))}

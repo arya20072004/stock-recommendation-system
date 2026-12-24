@@ -1,0 +1,32 @@
+{
+  "phase": "PHASE_6_4_POST_GENERATION_AUDIT",
+  "audited_at": "2026-10-07T10:30:49.855940+00:00",
+  "final_verdict": "PASS_WITH_REPORTING_DEFECT",
+  "verdict_rationale": "All 51 candidate models were successfully trained, calibrated, and serialized to saved_models_v2_candidates/. All 51 models load and expose predict_proba() and margins. All 51 manifests confirm exact frozen configuration, Phase 6.3T dataset provenance, evidence levels (48 STANDARD, 3 LIMITED), and 197 total walk-forward folds. The 0.0000 console metric anomaly during the batch run was conclusively proven to be a pure string-formatting defect at Line 884 of src/ml/candidate_runner.py (querying res['metrics'].get('macro_f1') instead of res['metrics']['classification']['macro_f1']). True validation metrics exist in all 51 manifests and candidate registry records. Production state is 100% immutable (Delta = 0).",
+  "universe": {
+    "id": "PROJECT_UNIVERSE_V1",
+    "membership_hash": "658624a4136b1ebc0a229e07b8a59455df0edb62984e02fb4d21779023730011",
+    "member_count": 51,
+    "candidate_count": 51
+  },
+  "audit_checks": {
+    "artifacts_present": "51/51",
+    "artifacts_loadable": "51/51",
+    "registry_records_present": "51/51",
+    "registry_status_all_candidate": true,
+    "production_active_untouched": true,
+    "configuration_compliance": "51/51",
+    "dataset_provenance_verified": "51/51",
+    "evidence_levels_verified": "51/51 (48 STANDARD, 3 LIMITED)",
+    "walk_forward_execution_verified": "51/51 (197 folds total)",
+    "temperature_calibrators_verified": "51/51",
+    "production_isolation_verified": "51/51",
+    "reproducibility_verified": "51/51"
+  },
+  "metrics_summary_51_candidates": {
+    "mean_accuracy": 0.3668,
+    "mean_macro_f1": 0.3319,
+    "mean_log_loss": 1.1179,
+    "mean_ece": 0.0744
+  }
+}

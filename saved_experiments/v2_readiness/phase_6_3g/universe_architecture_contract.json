@@ -1,0 +1,55 @@
+{
+  "contract_name": "SPEC-UNIVERSE-CORE-V1",
+  "status": "VALIDATED",
+  "governing_phase": "PHASE-6.3G",
+  "abstractions": [
+    {
+      "name": "UniverseDefinition",
+      "module": "src.universe.definition",
+      "type": "DataClass",
+      "purpose": "Immutable specification of a named stock universe."
+    },
+    {
+      "name": "UniverseSnapshot",
+      "module": "src.universe.snapshot",
+      "type": "DataClass",
+      "purpose": "Cryptographically sealed snapshot of universe membership at a point in time."
+    },
+    {
+      "name": "UniverseProvider",
+      "module": "src.universe.provider",
+      "type": "AbstractBaseClass",
+      "purpose": "Common contract for resolving universe membership and snapshots."
+    },
+    {
+      "name": "FixedProjectUniverseProvider",
+      "module": "src.universe.provider",
+      "type": "ConcreteProvider",
+      "purpose": "Implementation for frozen fixed project universes (PROJECT_UNIVERSE_V1)."
+    },
+    {
+      "name": "MockPointInTimeUniverseProvider",
+      "module": "src.universe.provider",
+      "type": "ReferenceProvider",
+      "purpose": "Reference provider demonstrating date-dependent point-in-time index resolution."
+    },
+    {
+      "name": "UniverseResolver",
+      "module": "src.universe.resolver",
+      "type": "RegistryResolver",
+      "purpose": "Central registry and validation helper for universe resolution."
+    }
+  ],
+  "separation_of_concerns": {
+    "universe_membership_vs_model_registry": "Universe defines eligibility; model_registry defines deployment lifecycle. Decoupled.",
+    "universe_membership_vs_market_data": "Data collector must fetch current universe plus pending settlement tickers. Decoupled.",
+    "universe_membership_vs_settlement": "Settlement operates on historical prediction record fields, independent of current membership. Decoupled.",
+    "universe_membership_vs_cohorts": "Cohorts bind immutably to UniverseSnapshot hash. Decoupled."
+  },
+  "versioning_axes": {
+    "universe_version": "Independent (e.g. PROJECT_UNIVERSE_V1, PROJECT_UNIVERSE_V2)",
+    "feature_pipeline_version": "Independent (e.g. v1 / canonical hash f0fa3983b011...)",
+    "dataset_version": "Independent (e.g. 95138f428631)",
+    "model_version": "Independent (e.g. 34153fbfa3c3)"
+  }
+}

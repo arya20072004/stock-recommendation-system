@@ -1,16 +1,17 @@
 import os
+PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 import json
 import hashlib
 import csv
 from datetime import datetime, timezone
 from pymongo import MongoClient
 
-BASE_DIR = "c:/Users/aryab/Coding/stock_recommendations/experiments/stock_pcr/selection_policy"
+BASE_DIR = os.path.join(PROJECT_ROOT, "experiments", "stock_pcr", "selection_policy")
 OUTPUT_DIR = os.path.join(BASE_DIR, "preflight")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 import sys
-sys.path.append("c:/Users/aryab/Coding/stock_recommendations")
+sys.path.append(PROJECT_ROOT)
 from src.data.nifty50 import TICKERS
 
 def hash_file_sha256(filepath: str, truncate_to: int = 64) -> str:
@@ -29,16 +30,16 @@ def read_csv(filename):
 
 def get_db():
     from dotenv import load_dotenv
-    load_dotenv("c:/Users/aryab/Coding/stock_recommendations/.env")
+    load_dotenv(os.path.join(PROJECT_ROOT, ".env"))
     MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
     return MongoClient(MONGO_URI)["stock_market_db"]
 
 db = get_db()
-MODELS_DIR = "c:/Users/aryab/Coding/stock_recommendations/saved_models"
-FEATURES_DIR = "c:/Users/aryab/Coding/stock_recommendations/saved_features"
+MODELS_DIR = os.path.join(PROJECT_ROOT, "saved_models")
+FEATURES_DIR = os.path.join(PROJECT_ROOT, "saved_features")
 
 # PHASE 0 & 9 & 10 & 11 - SCRIPT AUDIT
-promote_script_path = "c:/Users/aryab/Coding/stock_recommendations/scripts/promote_canonical_candidates.py"
+promote_script_path = os.path.join(PROJECT_ROOT, "scripts", "promote_canonical_candidates.py")
 with open(promote_script_path, "r") as f:
     script_content = f.read()
 

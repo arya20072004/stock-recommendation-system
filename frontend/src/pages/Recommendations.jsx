@@ -9,6 +9,7 @@ import { LoadingState } from '../components/common/LoadingState'
 import { SearchInput } from '../components/common/SearchInput'
 import { Select } from '../components/common/Select'
 import { PageHeader } from '../components/layout/PageHeader'
+import { RetiredModelNotice } from '../components/common/RetiredModelNotice'
 import { DataTable } from '../components/common/DataTable'
 import { MobileDataCard } from '../components/common/MobileDataCard'
 import { SignalIndicator } from '../components/common/SignalIndicator'
@@ -73,7 +74,7 @@ export function Recommendations() {
   if (loading) {
     return (
       <div className="recommendations-workspace">
-        <PageHeader title="Recommendations" description="AI-generated market opportunities." />
+        <PageHeader title="Model Signals (retired)" description="Last signals of the legacy Nifty 50 model." />
         <LoadingState label="Loading recommendations..." />
       </div>
     )
@@ -82,7 +83,7 @@ export function Recommendations() {
   if (error) {
     return (
       <div className="recommendations-workspace">
-        <PageHeader title="Recommendations" description="AI-generated market opportunities." />
+        <PageHeader title="Model Signals (retired)" description="Last signals of the legacy Nifty 50 model." />
         <ErrorState title="Failed to load recommendations" description={error} />
       </div>
     )
@@ -139,8 +140,8 @@ export function Recommendations() {
   return (
     <div className="recommendations-workspace">
       <PageHeader 
-        title="Recommendations" 
-        description="AI-generated market opportunities." 
+        title="Model Signals (retired)" 
+        description="Last signals of the legacy Nifty 50 model." 
         actions={
           <>
             {meta?.market_date && <Badge tone="neutral">Target session {meta.market_date}</Badge>}
@@ -152,6 +153,7 @@ export function Recommendations() {
           </>
         } 
       />
+      <RetiredModelNotice />
 
       <div className="universe-summary">
         <div className="universe-summary__stats">

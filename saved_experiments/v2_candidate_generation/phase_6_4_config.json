@@ -1,0 +1,29 @@
+{
+  "experiment_id": "PHASE_6_4_CANDIDATE_TRAINING",
+  "experiment_version": "SPEC-V2-TRAINER-FROZEN",
+  "description": "Phase 6.4 Isolated V2 Candidate Training across PROJECT_UNIVERSE_V1",
+  "target_horizon": 10,
+  "theta_min": 0.01,
+  "alpha": 1.0,
+  "weighting_strategy": "sqrt_inverse_frequency",
+  "calibration_method": "temperature_scaling",
+  "feature_variant": "canonical_v1",
+  "hyperparameters": {
+    "objective": "multi:softprob",
+    "num_class": 3,
+    "eval_metric": "mlogloss",
+    "max_depth": 4,
+    "learning_rate": 0.05,
+    "n_estimators": 150,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "min_child_weight": 8,
+    "reg_lambda": 5.0,
+    "reg_alpha": 1.0,
+    "gamma": 0.0,
+    "random_state": 42,
+    "n_jobs": 1
+  },
+  "random_seed": 42,
+  "dataset_version": "phase_6_3t_policy_a"
+}

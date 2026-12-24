@@ -1,0 +1,29 @@
+{
+  "timestamp": "2026-10-07T07:37:00Z",
+  "audit_phase": "Phase 6.3S",
+  "v2_dedicated_suite": {
+    "command": "python -m pytest tests/test_training_v2/",
+    "tests_run": 80,
+    "tests_passed": 80,
+    "tests_failed": 0,
+    "warnings": 0,
+    "status": "PASS"
+  },
+  "dataset_resolver_suite": {
+    "command": "python -m pytest tests/test_training_v2/test_dataset_resolver.py",
+    "tests_run": 6,
+    "tests_passed": 6,
+    "tests_failed": 0,
+    "warnings": 0,
+    "status": "PASS"
+  },
+  "full_repository_suite": {
+    "command": "python -m pytest tests/ --ignore=tests/test_ohlv.py -q",
+    "tests_run": 377,
+    "tests_passed": 377,
+    "tests_failed": 0,
+    "warnings": 1,
+    "status": "PASS"
+  },
+  "overall_test_status": "PASS"
+}

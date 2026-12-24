@@ -1,0 +1,57 @@
+{
+  "experiment_id": "EXP-4",
+  "parent_experiment": "EXP-3",
+  "experiment_name": "Regime-Aware & Anti-Dip Feature Ablation",
+  "config_hash": "6283ed7fdcb45a9f966a884f83461cdadd319d29224b3d0739e504eabe346f48",
+  "git_commit": "eae3c1bd5fa735cede2699a167a35bfec5bb095a",
+  "timestamp": "2026-10-07T03:47:14.665315+00:00",
+  "scope_tickers": [
+    "INFY.NS",
+    "TCS.NS",
+    "WIPRO.NS",
+    "HCLTECH.NS",
+    "TECHM.NS",
+    "NESTLEIND.NS",
+    "HINDUNILVR.NS"
+  ],
+  "additional_override_tickers": [
+    "NTPC.NS",
+    "POWERGRID.NS",
+    "BAJAJFINSV.NS",
+    "SBIN.NS"
+  ],
+  "conditions": [
+    "EXP-4-BASE",
+    "EXP-4-REGIME",
+    "EXP-4-ANTIDIP",
+    "EXP-4-COMBINED"
+  ],
+  "canonical_horizon": 10,
+  "theta_min": 0.01,
+  "alpha": 1.0,
+  "weighting_strategy": "sqrt_inverse_frequency",
+  "calibration_method": "temperature_scaling",
+  "random_seed": 42,
+  "validation_scheme": "PurgedWalkForwardCV(n_splits=4, purge=10, calib=60, test=60)",
+  "feature_groups": {
+    "base": "Canonical 57 features",
+    "regime": [
+      "vix_regime",
+      "macro_drag",
+      "nifty_trend_strength"
+    ],
+    "antidip": [
+      "rsi_x_regime",
+      "oversold_in_downtrend",
+      "anti_dip_drag"
+    ],
+    "combined": [
+      "vix_regime",
+      "macro_drag",
+      "nifty_trend_strength",
+      "rsi_x_regime",
+      "oversold_in_downtrend",
+      "anti_dip_drag"
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "phase": "PHASE_7.0_DECISION_LAYER_PROTOCOL_FREEZE",
+  "protocol_version": "SPEC-DECISION-LAYER-PROTOCOL-V1",
+  "frozen_at": "2026-10-07T11:26:00Z",
+  "governing_verdict": "DECISION_LAYER_STUDY_AUTHORIZED_WITH_NEW_EVALUATION_REQUIRED",
+  "protocol_bundle_sha256": "562c63235dbb8f31ca699bc5a4147c97dba91c541b6ecd29cf07efdcd3d4e7d8",
+  "universe": {
+    "universe_id": "PROJECT_UNIVERSE_V1",
+    "member_count": 51,
+    "membership_hash": "658624a4136b1ebc0a229e07b8a59455df0edb62984e02fb4d21779023730011"
+  },
+  "model_layer": {
+    "model_version": "v2_candidate_frozen",
+    "candidate_config_hash": "f5f7aa9045fc2d0a66eb29f8488d7bf0c59cf1dff0c49915225f67399a5ea6f4",
+    "feature_pipeline_hash": "f0fa3983b0114cc63635a51f26ef954bd4f64b151ed81673aadadc857717d862",
+    "calibration_method": "temperature_scaling",
+    "calibration_window": 60,
+    "model_status": "FROZEN_READ_ONLY"
+  },
+  "dataset_boundaries": {
+    "dataset_a_frozen_replay": {
+      "file": "saved_evaluations/frozen_replay_1083.parquet",
+      "sha256": "23cdfcfe6bb9aa36f5d54cd864d6ac9e71a1105ed0f35700e2e88ac9f40eedee",
+      "status": "BURNED_FOR_OPTIMIZATION_BENCHMARK_ONLY"
+    },
+    "dataset_b_forward_accumulation": {
+      "storage_path": "saved_experiments/decision_layer/observations/research_observations.db",
+      "status": "ACCUMULATING_UNTOUCHED_FORWARD_OOS"
+    },
+    "dataset_c_future_evaluation": {
+      "status": "NOT_YET_DECLARED_PENDING_ACCUMULATION_MATURITY"
+    }
+  },
+  "candidate_policies": [
+    {
+      "identifier": "POLICY_A_INCUMBENT_GATED_0_40",
+      "role": "INCUMBENT_COMPARATOR",
+      "description": "max(P) >= 0.40 -> argmax else HOLD"
+    },
+    {
+      "identifier": "POLICY_B_PURE_ARGMAX",
+      "role": "UNCONSTRAINED_DISCRIMINATOR",
+      "description": "argmax(P)"
+    },
+    {
+      "identifier": "POLICY_C_CLASS_SPECIFIC_THRESHOLDS",
+      "role": "CALIBRATED_CLASS_THRESHOLDING",
+      "description": "P(BUY) >= 0.38, P(SELL) >= 0.35 else HOLD"
+    },
+    {
+      "identifier": "POLICY_D_COST_SENSITIVE_MATRIX",
+      "role": "BAYESIAN_EXPECTED_LOSS_MINIMIZER",
+      "description": "argmin ExpectedCost(a, s) with predefined cost matrix"
+    },
+    {
+      "identifier": "POLICY_E_REGIME_CONDITIONAL",
+      "role": "MACRO_REGIME_ADAPTIVE",
+      "description": "Conditional thresholds switching on severe correction detection"
+    }
+  ],
+  "prohibited_actions": [
+    "DO NOT tune thresholds on the 1083 replay",
+    "DO NOT retrain V2 candidate models",
+    "DO NOT recalibrate temperature parameters",
+    "DO NOT modify production V1 code, models, or registry",
+    "DO NOT modify the 0.40 production gate for V1",
+    "DO NOT select a winning policy prior to Phase 8",
+    "DO NOT execute DL-1 during Phase 7"
+  ],
+  "completion_state": "PHASE_7_PROTOCOL_FROZEN_ACCUMULATION_READY",
+  "next_authorized_phase": "PHASE_8.0_DECISION_LAYER_FORWARD_OOS_EVALUATION"
+}

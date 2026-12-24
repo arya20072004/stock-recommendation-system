@@ -1,0 +1,53 @@
+{
+  "audit_id": "AUDIT-PHASE-6-3U-UNIVERSE-CONSTITUENCY",
+  "parent_phase": "PHASE-6.3S",
+  "parent_verdict": "RECONSTRUCTION_POLICY_NOT_VALIDATED",
+  "executive_verdict": "UNIVERSE_ARCHITECTURE_REQUIRES_REMEDIATION",
+  "timestamp": "2026-10-07T08:04:30Z",
+  "target_specification": "SPEC-V2-TRAINER-FROZEN",
+  "canonical_feature_hash": "f0fa3983b0114cc63635a51f26ef954bd4f64b151ed81673aadadc857717d862",
+  "production_universe_count": 51,
+  "authoritative_nifty50_count": 50,
+  "current_list_status": "STALE",
+  "current_list_stale_reasons": [
+    "Contains 51 constituents, violating the 50-constituent definition of Nifty 50",
+    "Retains HEROMOTOCO.NS, which was excluded from Nifty 50 in September 2025",
+    "Retains WIPRO.NS, which was excluded from Nifty 50 effective September 30, 2026",
+    "Omits BSE.NS, which was added to Nifty 50 effective September 30, 2026",
+    "Omits Tata Motors (TMPV.NS), which was commented out in code on 2026-06-18"
+  ],
+  "historical_constituency": {
+    "point_in_time_dataset_available": false,
+    "effective_dates_tracked": false,
+    "survivorship_bias_risk": "CONFIRMED"
+  },
+  "subsystem_assessments": {
+    "training_universe": "FLAWED: Applies today's 51 constituents backward across 5 years unconditionally",
+    "inference_universe": "BRITTLE: Static 51 list; fails closed if any constituent lacks an active bundle",
+    "cohort_universe": "IMMUTABLE_BUT_IMPLICIT: Preserves historical prediction records without explicit snapshot entity",
+    "evaluation_universe": "PARTIALLY_VULNERABLE: Evaluates historical predictions but risks missing market data if stock exits collector loop",
+    "model_registry": "SEMANTIC_CONFLATION: ACTIVE indicates model lifecycle approval, not Nifty 50 membership",
+    "dataset_resolver": "COUPLED_AND_STATIC: Lacks temporal / point-in-time universe awareness"
+  },
+  "decision_matrix": {
+    "current_51_list_authoritative": "NO",
+    "current_list_stale": "YES",
+    "historical_membership_available": "NO",
+    "point_in_time_training_possible": "NO",
+    "current_membership_applied_backward": "YES",
+    "survivorship_bias_risk": "CONFIRMED",
+    "live_universe_dynamically_resolved": "NO",
+    "cohort_universe_immutable": "YES",
+    "evaluation_uses_historical_cohort_universe": "YES",
+    "model_registry_equals_universe": "NO",
+    "dataset_resolver_universe_aware": "NO",
+    "universe_redesign_required": "YES"
+  },
+  "governance_recommendation": "DECIDE_UNIVERSE_NATURE_BEFORE_CANDIDATE_TRAINING",
+  "next_phase_authorization": {
+    "phase_6_3t_authorized": false,
+    "phase_6_3v_authorized": true,
+    "phase_6_4_authorized": false,
+    "next_phase": "PHASE 6.3V — UNIVERSE ARCHITECTURE REMEDIATION DESIGN"
+  }
+}

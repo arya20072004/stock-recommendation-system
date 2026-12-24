@@ -1,13 +1,14 @@
 import os
+PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 import json
 import csv
 import subprocess
 
-OUTPUT_DIR = "c:/Users/aryab/Coding/stock_recommendations/experiments/stock_pcr/selection_policy/promotion_orchestrator_audit"
+OUTPUT_DIR = os.path.join(PROJECT_ROOT, "experiments", "stock_pcr", "selection_policy", "promotion_orchestrator_audit")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 # 1. Run the script in default mode
-result = subprocess.run(["python", "c:/Users/aryab/Coding/stock_recommendations/scripts/promote_canonical_candidates.py"], capture_output=True, text=True)
+result = subprocess.run(["python", os.path.join(PROJECT_ROOT, "scripts", "promote_canonical_candidates.py")], capture_output=True, text=True)
 
 # 2. implementation_audit.json
 impl_audit = {

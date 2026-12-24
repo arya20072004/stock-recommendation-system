@@ -1,0 +1,314 @@
+{
+  "experiment_id": "EXP-5",
+  "config_hash": "1fb3164b3c5d7846b278fe0c25a0b72256d701b88d832d9c3a3d64fe2f0b3945",
+  "total_tickers": 11,
+  "optuna_trials_total": 550,
+  "bootstrap_significance": [
+    {
+      "comparison": "EXP-5-OPT vs EXP-5-BASE",
+      "challenger": "EXP-5-OPT",
+      "baseline": "EXP-5-BASE",
+      "metric": "accuracy_delta",
+      "point_estimate": 0.035606,
+      "lower_ci_95": 0.023864,
+      "upper_ci_95": 0.04697,
+      "p_value_two_sided": 0.0,
+      "n_clusters": 240,
+      "n_bootstrap": 2000,
+      "statistically_superior": true
+    },
+    {
+      "comparison": "EXP-5-OPT vs EXP-5-BASE",
+      "challenger": "EXP-5-OPT",
+      "baseline": "EXP-5-BASE",
+      "metric": "macro_f1_delta",
+      "point_estimate": 0.0398,
+      "lower_ci_95": 0.0283,
+      "upper_ci_95": 0.051003,
+      "p_value_two_sided": 0.0,
+      "n_clusters": 240,
+      "n_bootstrap": 2000,
+      "statistically_superior": true
+    },
+    {
+      "comparison": "EXP-5-OPT vs EXP-5-BASE",
+      "challenger": "EXP-5-OPT",
+      "baseline": "EXP-5-BASE",
+      "metric": "balanced_accuracy_delta",
+      "point_estimate": 0.0363,
+      "lower_ci_95": 0.024898,
+      "upper_ci_95": 0.047502,
+      "p_value_two_sided": 0.0,
+      "n_clusters": 240,
+      "n_bootstrap": 2000,
+      "statistically_superior": true
+    },
+    {
+      "comparison": "EXP-5-OPT vs EXP-5-BASE",
+      "challenger": "EXP-5-OPT",
+      "baseline": "EXP-5-BASE",
+      "metric": "buy_f1_delta",
+      "point_estimate": 0.0176,
+      "lower_ci_95": -0.0002,
+      "upper_ci_95": 0.0349,
+      "p_value_two_sided": 0.051,
+      "n_clusters": 240,
+      "n_bootstrap": 2000,
+      "statistically_superior": false
+    },
+    {
+      "comparison": "EXP-5-OPT vs EXP-5-BASE",
+      "challenger": "EXP-5-OPT",
+      "baseline": "EXP-5-BASE",
+      "metric": "sell_f1_delta",
+      "point_estimate": 0.0636,
+      "lower_ci_95": 0.042998,
+      "upper_ci_95": 0.083802,
+      "p_value_two_sided": 0.0,
+      "n_clusters": 240,
+      "n_bootstrap": 2000,
+      "statistically_superior": true
+    },
+    {
+      "comparison": "EXP-5-OPT vs EXP-5-BASE",
+      "challenger": "EXP-5-OPT",
+      "baseline": "EXP-5-BASE",
+      "metric": "buy_mean_return_delta",
+      "point_estimate": 0.002059,
+      "lower_ci_95": 0.000297,
+      "upper_ci_95": 0.003761,
+      "p_value_two_sided": 0.018,
+      "n_clusters": 240,
+      "n_bootstrap": 2000,
+      "statistically_superior": true
+    }
+  ],
+  "hyperparameter_stability": [
+    {
+      "hyperparameter": "max_depth",
+      "median": 5.0,
+      "mean": 4.5455,
+      "min": 3.0,
+      "max": 6.0,
+      "std": 1.1571
+    },
+    {
+      "hyperparameter": "min_child_weight",
+      "median": 11.0,
+      "mean": 10.5455,
+      "min": 6.0,
+      "max": 15.0,
+      "std": 3.056
+    },
+    {
+      "hyperparameter": "learning_rate",
+      "median": 0.0638,
+      "mean": 0.065,
+      "min": 0.0242,
+      "max": 0.0999,
+      "std": 0.0235
+    },
+    {
+      "hyperparameter": "n_estimators",
+      "median": 300.0,
+      "mean": 290.9091,
+      "min": 200.0,
+      "max": 400.0,
+      "std": 59.6131
+    },
+    {
+      "hyperparameter": "subsample",
+      "median": 0.9,
+      "mean": 0.9045,
+      "min": 0.75,
+      "max": 1.0,
+      "std": 0.094
+    },
+    {
+      "hyperparameter": "colsample_bytree",
+      "median": 0.9,
+      "mean": 0.9,
+      "min": 0.7,
+      "max": 1.0,
+      "std": 0.0977
+    },
+    {
+      "hyperparameter": "gamma",
+      "median": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "std": 0.0
+    },
+    {
+      "hyperparameter": "reg_alpha",
+      "median": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "max": 1.0,
+      "std": 0.0
+    },
+    {
+      "hyperparameter": "reg_lambda",
+      "median": 5.0,
+      "mean": 5.0,
+      "min": 5.0,
+      "max": 5.0,
+      "std": 0.0
+    }
+  ],
+  "replay_summary": {
+    "scope_evaluated_records": 227,
+    "transition_counts": {
+      "BUY_to_HOLD": 2,
+      "BUY_to_SELL": 1,
+      "HOLD_to_BUY": 4,
+      "HOLD_to_SELL": 3,
+      "SELL_to_BUY": 0,
+      "SELL_to_HOLD": 8,
+      "UNCHANGED": 209
+    },
+    "scope_metrics": {
+      "EXP-5-BASE": {
+        "record_count": 227,
+        "accuracy": 0.3568,
+        "balanced_accuracy": 0.3514,
+        "macro_f1": 0.2693,
+        "buy_precision": 0.1429,
+        "buy_recall": 0.1,
+        "buy_f1": 0.1176,
+        "sell_precision": 0.6774,
+        "sell_recall": 0.1458,
+        "sell_f1": 0.24,
+        "pct_buy": 0.0308,
+        "pct_hold": 0.8326,
+        "pct_sell": 0.1366,
+        "mean_confidence": 0.3787,
+        "expected_calibration_error": 0.089,
+        "brier_score": 0.6628,
+        "log_loss": 1.0943,
+        "buy_mean_return": -0.0137,
+        "sell_mean_return": -0.0339,
+        "buy_loss_rate": 0.8571,
+        "sell_adverse_rate": 0.1613
+      },
+      "EXP-5-OPT": {
+        "record_count": 227,
+        "accuracy": 0.326,
+        "balanced_accuracy": 0.3019,
+        "macro_f1": 0.2083,
+        "buy_precision": 0.0,
+        "buy_recall": 0.0,
+        "buy_f1": 0.0,
+        "sell_precision": 0.5926,
+        "sell_recall": 0.1111,
+        "sell_f1": 0.1871,
+        "pct_buy": 0.0352,
+        "pct_hold": 0.8458,
+        "pct_sell": 0.1189,
+        "mean_confidence": 0.3768,
+        "expected_calibration_error": 0.051,
+        "brier_score": 0.6698,
+        "log_loss": 1.1045,
+        "buy_mean_return": -0.0231,
+        "sell_mean_return": -0.0282,
+        "buy_loss_rate": 0.875,
+        "sell_adverse_rate": 0.2222
+      }
+    }
+  },
+  "aggregate_classification": [
+    {
+      "condition": "EXP-5-BASE",
+      "accuracy_mean": 0.3538,
+      "accuracy_std": 0.1018,
+      "balanced_accuracy_mean": 0.353,
+      "balanced_accuracy_std": 0.0816,
+      "macro_f1_mean": 0.2799,
+      "macro_f1_std": 0.0949,
+      "buy_precision_mean": 0.3241,
+      "buy_recall_mean": 0.4238,
+      "buy_f1_mean": 0.3195,
+      "hold_precision_mean": 0.3471,
+      "hold_recall_mean": 0.4645,
+      "hold_f1_mean": 0.3556,
+      "sell_precision_mean": 0.3066,
+      "sell_recall_mean": 0.1707,
+      "sell_f1_mean": 0.1645,
+      "pct_buy_mean": 0.3833,
+      "pct_hold_mean": 0.4625,
+      "pct_sell_mean": 0.1542,
+      "prediction_entropy_mean": 1.0925,
+      "actionable_rate_mean": 0.5375
+    },
+    {
+      "condition": "EXP-5-OPT",
+      "accuracy_mean": 0.3894,
+      "accuracy_std": 0.1032,
+      "balanced_accuracy_mean": 0.3916,
+      "balanced_accuracy_std": 0.0972,
+      "macro_f1_mean": 0.3328,
+      "macro_f1_std": 0.1078,
+      "buy_precision_mean": 0.4155,
+      "buy_recall_mean": 0.447,
+      "buy_f1_mean": 0.3661,
+      "hold_precision_mean": 0.3893,
+      "hold_recall_mean": 0.5044,
+      "hold_f1_mean": 0.4031,
+      "sell_precision_mean": 0.4342,
+      "sell_recall_mean": 0.2234,
+      "sell_f1_mean": 0.2293,
+      "pct_buy_mean": 0.3723,
+      "pct_hold_mean": 0.461,
+      "pct_sell_mean": 0.1667,
+      "prediction_entropy_mean": 1.1994,
+      "actionable_rate_mean": 0.539
+    }
+  ],
+  "aggregate_calibration": [
+    {
+      "condition": "EXP-5-BASE",
+      "expected_calibration_error_mean": 0.1052,
+      "expected_calibration_error_std": 0.0847,
+      "brier_score_mean": 0.6785,
+      "brier_score_std": 0.0692,
+      "log_loss_mean": 1.1201,
+      "log_loss_std": 0.1125,
+      "mean_confidence_mean": 0.3951,
+      "median_confidence_mean": 0.3906,
+      "temperature_mean": 6.7758
+    },
+    {
+      "condition": "EXP-5-OPT",
+      "expected_calibration_error_mean": 0.1137,
+      "expected_calibration_error_std": 0.0906,
+      "brier_score_mean": 0.6795,
+      "brier_score_std": 0.0728,
+      "log_loss_mean": 1.1236,
+      "log_loss_std": 0.1263,
+      "mean_confidence_mean": 0.4028,
+      "median_confidence_mean": 0.3976,
+      "temperature_mean": 7.2396
+    }
+  ],
+  "aggregate_economic": [
+    {
+      "condition": "EXP-5-BASE",
+      "mean_return": 0.0011,
+      "median_return": 0.0009,
+      "buy_mean_return": -0.0025,
+      "sell_mean_return": -0.0084,
+      "buy_loss_rate": 0.4578,
+      "sell_adverse_rate": 0.3808
+    },
+    {
+      "condition": "EXP-5-OPT",
+      "mean_return": 0.0011,
+      "median_return": 0.0009,
+      "buy_mean_return": 0.0024,
+      "sell_mean_return": -0.0169,
+      "buy_loss_rate": 0.4393,
+      "sell_adverse_rate": 0.3502
+    }
+  ]
+}

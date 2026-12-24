@@ -1,0 +1,23 @@
+{
+  "timestamp": "2026-10-07T06:54:34.801108+00:00",
+  "v2_test_suite": {
+    "command": "python -m pytest tests/test_training_v2/",
+    "collected_tests": 74,
+    "passed_tests": 74,
+    "failed_tests": 0,
+    "skipped_tests": 0,
+    "duration_seconds": 4.41,
+    "status": "PASS"
+  },
+  "full_repository_suite": {
+    "command": "python -m pytest tests/ --ignore=tests/test_ohlv.py -q",
+    "collected_tests": 371,
+    "passed_tests": 371,
+    "failed_tests": 0,
+    "skipped_tests": 0,
+    "warnings": 1,
+    "duration_seconds": 72.54,
+    "status": "PASS"
+  },
+  "notes": "tests/test_ohlv.py is a legacy scratch script inside tests/ containing module-level execution on empty data; excluded from automated runner. All 371 functional tests pass with 100% success rate."
+}

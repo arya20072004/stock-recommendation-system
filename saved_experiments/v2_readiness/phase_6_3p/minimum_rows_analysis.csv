@@ -1,0 +1,7 @@
+evaluation_aspect,finding
+Legacy 400-Row Gate Origin,Heuristic safeguard created during early V1 prototyping to ensure ~1.5 years of daily equity data.
+PurgedWalkForwardCV Mathematical Architecture,Formula: N >= min_train (200) + purge (10) + calib (60) + test (60) = 330 minimum sessions for 1 fold.
+Requirements for 2 Folds,N >= 200 + 10 + 60 + (2 * 60) = 390 sessions.
+Requirements for 3 Folds,N >= 200 + 10 + 60 + (3 * 60) = 450 sessions (Satisfied by JIOFIN & MAXHEALTH at 451 rows).
+Requirements for 4 Folds,N >= 200 + 10 + 60 + (4 * 60) = 510 sessions (Satisfied by all 48 long-history tickers).
+Adjudication of Legacy 400-Row Gate,"REVISE AND REPLACE WITH STRUCTURAL FEASIBILITY GATE: Enforce N >= 330 (1-fold minimum) and require explicit status classification (ELIGIBLE for >=510, ELIGIBLE_WITH_TRUNCATION for 390-509, ELIGIBLE_WITH_REDUCED_HISTORY for 330-389)."

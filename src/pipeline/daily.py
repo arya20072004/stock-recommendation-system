@@ -11,6 +11,16 @@ from zoneinfo import ZoneInfo
 
 MIN_PREDICTION_COVERAGE_RATIO = 0.90
 
+# The legacy Nifty-50 10-day BUY/HOLD/SELL classifier was retired on 2026-11-28: over
+# 2,472 settled live predictions (Aug-Nov 2026) it was right 27.8% of the time, below a
+# uniform guess, and no walk-forward variant beat the majority-class baseline (see the
+# Nov-2026 model audit). Investor-mode calls (src/calls, scripts/calls.py) replaced it.
+# The nightly run still collects market data and settles the predictions already made;
+# it no longer generates, validates or health-checks new ones. Pass
+# --legacy-predictions to run those stages again.
+LEGACY_RETIRED_ON = "2026-11-28"
+LEGACY_STAGES = ("PREDICTION_GENERATION", "PREDICTION_VALIDATION", "API_HEALTH")
+
 import pandas as pd
 from pymongo import MongoClient, ReturnDocument
 import pymongo.errors
@@ -34,12 +44,13 @@ def _ensure_utc_aware(value: datetime) -> datetime:
 
 class DailyPipeline:
     def __init__(self, mongo_uri, dry_run=False, skip_collection=False, force=False, 
-                 lock_ttl=7200, heartbeat_interval=30, lease_safety_margin=60):
+                 lock_ttl=7200, heartbeat_interval=30, lease_safety_margin=60, legacy_predictions=False):
         self.client = MongoClient(mongo_uri)
         self.db = self.client["stock_market_db"]
         self.dry_run = dry_run
         self.skip_collection = skip_collection
         self.force = force
+        self.legacy_predictions = legacy_predictions
         self.run_id = str(uuid.uuid4())
         self.start_time = datetime.now(timezone.utc)
         self.last_completed_session = None
@@ -563,9 +574,10 @@ class DailyPipeline:
             return
             
         dt_str = self.prediction_target_date.strftime("%Y-%m-%d")
+        # Horizon is per-ticker (see history.get_prediction_horizon), so the
+        # batch is identified by market_date alone.
         preds = list(self.db.prediction_history.find({
             "market_date": dt_str,
-            "prediction_horizon": 10
         }))
         
         from src.data.nifty50 import TICKERS
@@ -640,7 +652,6 @@ class DailyPipeline:
             result = self.db.prediction_history.update_many(
                 {
                     "market_date": dt_str,
-                    "prediction_horizon": 10,
                     "status": "UNVALIDATED"
                 },
                 {"$set": {"status": "PENDING"}}
@@ -754,6 +765,12 @@ class DailyPipeline:
             self._log_stage("API_HEALTH", "FAILED", str(e))
             raise RuntimeError(str(e))
 
+    def _skip_retired_stages(self):
+        reason = f"legacy Nifty-50 model retired on {LEGACY_RETIRED_ON}"
+        for stage in LEGACY_STAGES:
+            self._log_stage(stage, "SKIPPED", metrics={"reason": reason})
+        logger.info("Skipped %s (%s; --legacy-predictions runs them).", ", ".join(LEGACY_STAGES), reason)
+
     def execute(self):
         try:
             self._log_stage("START", "SUCCESS")
@@ -763,9 +780,12 @@ class DailyPipeline:
             self.collect_market_data()
             self.validate_ohlcv_integrity()
             self.run_settlement()
-            self.generate_predictions()
-            self.validate_prediction_batch()
-            self.run_api_health_check()
+            if self.legacy_predictions:
+                self.generate_predictions()
+                self.validate_prediction_batch()
+                self.run_api_health_check()
+            else:
+                self._skip_retired_stages()
             
             if len(self.degraded_stages) > 0:
                 self.status = "DEGRADED"
@@ -835,6 +855,8 @@ if __name__ == "__main__":
     parser.add_argument("--dry-run", action="store_true", help="Run without database mutations")
     parser.add_argument("--skip-collection", action="store_true", help="Skip data collection (validation still runs)")
     parser.add_argument("--force", action="store_true", help="Bypass time-of-day protections")
+    parser.add_argument("--legacy-predictions", action="store_true",
+                        help=f"Also generate/validate predictions of the legacy Nifty-50 model (retired {LEGACY_RETIRED_ON})")
     
     args = parser.parse_args()
     
@@ -847,7 +869,8 @@ if __name__ == "__main__":
         mongo_uri=mongo_uri,
         dry_run=args.dry_run,
         skip_collection=args.skip_collection,
-        force=args.force
+        force=args.force,
+        legacy_predictions=args.legacy_predictions,
     )
     
     sys.exit(pipeline.execute())

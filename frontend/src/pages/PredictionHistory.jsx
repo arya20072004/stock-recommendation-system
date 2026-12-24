@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { PageHeader } from '../components/layout/PageHeader'
+import { RetiredModelNotice } from '../components/common/RetiredModelNotice'
 import { Card } from '../components/common/Card'
 import { DataTable } from '../components/common/DataTable'
 import { MobileDataCard } from '../components/common/MobileDataCard'
@@ -46,7 +47,7 @@ function formatDate(isoString) {
       day: 'numeric',
       year: 'numeric'
     }).format(d)
-  } catch (e) {
+  } catch {
     return '—'
   }
 }
@@ -181,6 +182,7 @@ export function PredictionHistory() {
         title="Prediction History" 
         description="Immutable record of system predictions and their evaluated outcomes." 
       />
+      <RetiredModelNotice />
 
       {/* Performance Summary */}
       {performance && !perfError && (

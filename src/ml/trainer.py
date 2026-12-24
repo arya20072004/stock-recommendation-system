@@ -103,7 +103,33 @@ def _to_json_safe(obj):
     return obj
 
 
-def create_dataset(ticker, client):
+def assign_targets(df, ticker, horizon):
+    """
+    Adds future_return and the SELL(0)/HOLD(1)/BUY(2) target to df.
+
+    Rows without a complete forward window (the last `horizon` sessions) or
+    without a threshold input get target=NaN so they are dropped downstream.
+    Defaulting them to HOLD injected fake HOLD labels into the newest
+    training/test rows.
+
+    Returns (df, threshold).
+    """
+    df["future_return"] = df["close"].shift(-horizon) / df["close"] - 1
+
+    # Canonical ticker-specific target threshold.
+    threshold = get_target_return_threshold(ticker, df["atr_pct"])
+
+    df["target"] = 1.0
+    df.loc[df["future_return"] > threshold, "target"] = 2.0
+    df.loc[df["future_return"] < -threshold, "target"] = 0.0
+    unlabelable = df["future_return"].isna()
+    if isinstance(threshold, pd.Series):
+        unlabelable |= threshold.isna()
+    df.loc[unlabelable, "target"] = np.nan
+    return df, threshold
+
+
+def create_dataset(ticker, client, keep_unlabeled=False):
     """
     Pulls 5 years of data from MongoDB and engineers leakage-safe features.
     """
@@ -200,14 +226,7 @@ def create_dataset(ticker, client):
     )
 
     horizon = TICKER_HORIZON_OVERRIDE.get(ticker, 10)
-    df["future_return"] = df["close"].shift(-horizon) / df["close"] - 1
-
-    # Canonical ticker-specific target threshold.
-    threshold = get_target_return_threshold(ticker, df["atr_pct"])
-
-    df["target"] = 1
-    df.loc[df["future_return"] > threshold, "target"] = 2
-    df.loc[df["future_return"] < -threshold, "target"] = 0
+    df, threshold = assign_targets(df, ticker, horizon)
 
     # Diagnostic only — report the threshold actually used rather than relying
     # on the obsolete atr_scale variable.
@@ -304,7 +323,11 @@ def create_dataset(ticker, client):
         return pd.DataFrame()
 
     df = df.replace([float("inf"), float("-inf")], pd.NA)
-    df = df.dropna(subset=required_columns)
+    # keep_unlabeled=True (research/shadow use) retains the newest rows whose
+    # forward window has not elapsed yet: their features are complete, only the
+    # target is missing. Training callers keep the default and drop them.
+    dropna_columns = [c for c in required_columns if c != "target"] if keep_unlabeled else required_columns
+    df = df.dropna(subset=dropna_columns)
 
     # Strictly truncate dataset to experiment cutoff (if provided)
     # This ensures no future knowledge sneaks into the training matrix,
