@@ -294,7 +294,8 @@ stock_recommendations/
 │   └── research/              # pre-registrations and results
 ├── tests/
 ├── artifacts/                 # generated: panels, research runs, market data, call sheets (not committed)
-└── saved_experiments/         # calls.db, shadow predictions (not committed)
+└── saved_experiments/         # calls.db and shadow predictions (not committed); the legacy v2 research
+                               # evidence (exp_*, v2_*) is committed and frozen
 ```
 
 ## Development guidelines
