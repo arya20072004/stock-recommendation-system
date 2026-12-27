@@ -8,9 +8,11 @@ from datetime import datetime, timezone
 sys.path.append(os.getcwd())
 from src.data.nifty50 import TICKERS
 
+from dotenv import load_dotenv
 from pymongo import MongoClient
 
-client = MongoClient("mongodb+srv://stockuser:Stockml2024@cluster0.qlhakda.mongodb.net/?appName=Cluster0")
+load_dotenv()
+client = MongoClient(os.environ["MONGO_URI"])
 db = client["stock_market_db"]
 
 # 1. Identify Run
