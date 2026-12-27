@@ -1,8 +1,11 @@
+import os
 import sys
+from dotenv import load_dotenv
 from pymongo import MongoClient
 import pprint
 
-client = MongoClient("mongodb+srv://stockuser:Stockml2024@cluster0.qlhakda.mongodb.net/?appName=Cluster0")
+load_dotenv()
+client = MongoClient(os.environ["MONGO_URI"])
 db = client["stock_market_db"]
 
 runs = list(db.pipeline_runs.find().sort("started_at", -1).limit(5))

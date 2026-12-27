@@ -24,7 +24,8 @@ with open(os.path.join(AUDIT_DIR, "configured_tickers.csv"), "w", newline="") as
 
 # Connect to DB
 from dotenv import load_dotenv
-client = MongoClient("mongodb+srv://stockuser:Stockml2024@cluster0.qlhakda.mongodb.net/?appName=Cluster0")
+load_dotenv()
+client = MongoClient(os.environ["MONGO_URI"])
 db = client["stock_market_db"]
 
 # 2. OHLCV Freshness
