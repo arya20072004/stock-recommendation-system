@@ -41,6 +41,8 @@ from src.market.api import bp as market_bp  # noqa: E402
 app.register_blueprint(market_bp)
 from src.positions.api import bp as positions_bp  # noqa: E402
 app.register_blueprint(positions_bp)
+from src.flags.api import bp as flags_bp  # noqa: E402
+app.register_blueprint(flags_bp)
 
 # --- DATABASE & MODEL LOADING ---
 client = MongoClient(MONGO_URI)

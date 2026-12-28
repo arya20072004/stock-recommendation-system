@@ -106,6 +106,17 @@ logon if the PC was off). It calls `scripts/run_forward_review_task.cmd <id>`, w
 `GET /api/calls`, `GET /api/calls/changes`, `GET /api/calls/open`, `GET /api/calls/stock/<symbol>`,
 `GET /api/calls/stock/<symbol>/history`, `GET /api/calls/track-record`, `POST /api/calls/advise`.
 
+### Red-flag checks (beside the calls)
+Seven number checks on profit, debt, cash flow and promoter pledges, run nightly for every stock on the call sheet and
+shown on the Calls and stock pages. They never change a call. A stock is "Caution" or "Not reviewed"; news is not
+reviewed yet, so nothing is ever shown as clear. Rules and limits: `docs/flags/red-flag-rules.md`.
+```powershell
+python scripts/flags.py run               # check and record the latest call sheet (step 5 of the 21:30 task)
+python scripts/flags.py run --preview     # compute without storing
+python scripts/flags.py stock TCS         # every check for one stock
+```
+Endpoints (`src/flags/api.py`): `GET /api/flags`, `GET /api/flags/<symbol>` (both accept `?date=`).
+
 ## Web app
 Run `python app.py` (Flask, port 5000) and `npm run dev` in `frontend/` (Vite proxies `/api` to Flask).
 - **Dashboard** (`/dashboard`): index strip and Nifty 500 breadth, My Positions alerts, top BUY calls with their plans,
@@ -220,7 +231,7 @@ python scripts/run_call_buffer_replay.py                         # call rules (v
 ## Scheduled tasks (Windows Task Scheduler)
 | Task | When | What |
 |---|---|---|
-| StockRecs Shadow Tracking | Weekdays 21:30 | `scripts/run_shadow_task.cmd`: `daily.py` → `calls.py run` → `run_shadow.py` → `market.py nightly`, logging to `logs/shadow/` |
+| StockRecs Shadow Tracking | Weekdays 21:30 | `scripts/run_shadow_task.cmd`: `daily.py` → `calls.py run` → `run_shadow.py` → `market.py nightly` → `flags.py run`, logging to `logs/shadow/` |
 | StockRecs Daytime News | Weekdays every 30 min, 08:00–17:30 | `scripts/run_news_task.cmd` → `market.py intraday`, logging to `logs/news/` |
 | StockRecs Forward Review R1–R4 | 26 Feb, 21 May, 20 Aug, 26 Nov 2027 at 09:00 | `scripts/run_forward_review_task.cmd <id>` (see "Forward review") |
 
@@ -233,6 +244,7 @@ The nightly task's result codes:
 | 20+N | Calls step returned N (4 = NSE data not yet published) |
 | 10+N | Shadow step returned N |
 | 30+N | Market step returned N (1 = prices or snapshot failed; 5 = an optional step failed: indices, calendar, pledges, fundamentals, positions review or news) |
+| 40+N | Red-flag step returned N (4 = no call sheet; 5 = some stocks could not be checked; the calls are not affected) |
 
 Do not edit a task's `.cmd` file while it is running: cmd.exe reads batch files as it executes them.
 
