@@ -144,7 +144,7 @@ def test_8_performance_total_count(client, db):
     insert_test_data(db)
     app.cache.clear()
     
-    with mock.patch("pymongo.collection.Collection.count_documents") as mock_count:
+    with mock.patch.object(type(db.prediction_history), "count_documents") as mock_count:
         mock_count.return_value = 5
         
         resp = client.get('/api/predictions/performance?ticker=QUARANTINE_TEST_U')

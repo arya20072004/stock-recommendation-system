@@ -12,13 +12,22 @@ via generate_and_persist_predictions) used to wipe all real production manifests
    because their patches are applied after this autouse fixture.
 2. The real manifests are snapshotted for the whole session; if any are changed
    or deleted they are restored and the run fails loudly.
+3. No test can reach the real MongoDB, whatever order or subset is run. This happens at import, before
+   any test module can import app.py or src.*: pymongo.MongoClient becomes mongomock's, and MONGO_URI
+   points nowhere (load_dotenv does not override a variable that is already set), which also covers
+   subprocesses. Tests that patch MongoClient themselves still win.
 """
 
 import glob
 import os
 import sys
 
+import mongomock
+import pymongo
 import pytest
+
+os.environ["MONGO_URI"] = "mongodb://tests.invalid:27017/?serverSelectionTimeoutMS=500"
+pymongo.MongoClient = mongomock.MongoClient
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if PROJECT_ROOT not in sys.path:
