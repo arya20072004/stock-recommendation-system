@@ -28,6 +28,7 @@ import pytest
 
 os.environ["MONGO_URI"] = "mongodb://tests.invalid:27017/?serverSelectionTimeoutMS=500"
 pymongo.MongoClient = mongomock.MongoClient
+os.environ["GROQ_API_KEY"] = ""  # no test may call the real language model either
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if PROJECT_ROOT not in sys.path:

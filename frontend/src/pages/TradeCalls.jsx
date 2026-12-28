@@ -49,7 +49,7 @@ const CALL_COLUMNS = {
     render: (r) => <span className="level-cell"><span className="mono">{price(r.target_price)}</span><Pct value={r.target_pct} /></span> },
   p_target: { key: 'p_target', label: 'Target first', title: 'Modelled chance the target is reached before the stop-loss', align: 'right',
     value: (r) => r.p_target, render: (r) => <span className="mono">{formatChance(r.p_target)}</span> },
-  flags: { key: 'flags', label: 'Red flags', title: 'Checks on profit, debt, cash flow and promoter pledges. Not part of the call.',
+  flags: { key: 'flags', label: 'Red flags', title: 'Checks on profit, debt, cash flow, promoter pledges and recent news. Not part of the call.',
     value: (r) => (r.flags ? r.flags.flags.length : null), render: (r) => <FlagBadge flags={r.flags} /> },
   reasons: { key: 'reasons', label: 'Main reasons', render: (r) => (r.call === 'SELL'
     ? <ReasonList reasons={r.reasons_against} limit={2} tone="negative" />

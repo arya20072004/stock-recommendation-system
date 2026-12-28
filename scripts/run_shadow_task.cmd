@@ -14,7 +14,7 @@ rem calls.py exit codes: 0 called / already called, 4 NSE data not yet published
 rem Task result = first problem found: 0 all fine (incl. holiday block), 1 daily failed, 2 daily degraded,
 rem               20+N calls step returned N, 10+N shadow returned N, 30+N market step returned N
 rem               (market: 1 = prices/snapshot failed, 5 = an optional source failed),
-rem               40+N flags step returned N (4 = no call sheet, 5 = some stocks could not be checked).
+rem               40+N flags step returned N (4 = no call sheet, 5 = numbers failed or news stopped early).
 cd /d "%~dp0.."
 if not exist "logs\shadow" mkdir "logs\shadow"
 for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd_HHmm"') do set TS=%%i

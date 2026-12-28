@@ -19,7 +19,7 @@ bp = Blueprint("flags", __name__, url_prefix="/api/flags")
 bp.after_request(gzip_json)
 SPEC = PUBLISHED
 
-STATUS_LABELS = {"caution": "Caution", "not_reviewed": "Not reviewed"}
+STATUS_LABELS = {"caution": "Caution", "no_flags": "No red flags found", "not_reviewed": "Not reviewed"}
 
 
 def _meta(call_date: str | None) -> dict:
@@ -37,7 +37,9 @@ def flag_sheet():
     call_date = request.args.get("date") or store.latest_date(SPEC.spec_hash())
     rows = store.sheet(SPEC.spec_hash(), call_date) if call_date else []
     data = {r["symbol"]: {"status": r["status"], "news_reviewed": r["news_reviewed"],
-                          "flags": [f["title"] for f in r["findings"] if f["state"] == "flag"],
+                          "news_state": (r["news"] or {}).get("state"),
+                          "flags": [f["title"] for f in r["findings"] if f["state"] == "flag"]
+                          + [f["title"] for f in (r["news"] or {}).get("findings", [])],
                           "counts": _counts(r["findings"])} for r in rows}
     return jsonify({"data": data, "meta": _meta(call_date if rows else None)})
 

@@ -108,11 +108,14 @@ logon if the PC was off). It calls `scripts/run_forward_review_task.cmd <id>`, w
 
 ### Red-flag checks (beside the calls)
 Seven number checks on profit, debt, cash flow and promoter pledges, run nightly for every stock on the call sheet and
-shown on the Calls and stock pages. They never change a call. A stock is "Caution" or "Not reviewed"; news is not
-reviewed yet, so nothing is ever shown as clear. Rules and limits: `docs/flags/red-flag-rules.md`.
+shown on the Calls and stock pages, plus an AI news review of the BUYs: a model on Groq reads stored headlines and
+summaries, and code shows a flag only if its exact quote is in the article. They never change a call. A stock is
+"Caution", "No red flags found" or "Not reviewed". Needs `GROQ_API_KEY` in `.env`; without it news stays "Not reviewed".
+Rules and limits: `docs/flags/red-flag-rules.md`.
 ```powershell
 python scripts/flags.py run               # check and record the latest call sheet (step 5 of the 21:30 task)
-python scripts/flags.py run --preview     # compute without storing
+python scripts/flags.py run --preview     # number checks only, without storing
+python scripts/flags.py news              # news review only; sends only articles not read before
 python scripts/flags.py stock TCS         # every check for one stock
 ```
 Endpoints (`src/flags/api.py`): `GET /api/flags`, `GET /api/flags/<symbol>` (both accept `?date=`).
@@ -244,7 +247,7 @@ The nightly task's result codes:
 | 20+N | Calls step returned N (4 = NSE data not yet published) |
 | 10+N | Shadow step returned N |
 | 30+N | Market step returned N (1 = prices or snapshot failed; 5 = an optional step failed: indices, calendar, pledges, fundamentals, positions review or news) |
-| 40+N | Red-flag step returned N (4 = no call sheet; 5 = some stocks could not be checked; the calls are not affected) |
+| 40+N | Red-flag step returned N (4 = no call sheet; 5 = some numbers could not be checked or the news review stopped early; the calls are not affected) |
 
 Do not edit a task's `.cmd` file while it is running: cmd.exe reads batch files as it executes them.
 

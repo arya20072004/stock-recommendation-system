@@ -267,9 +267,18 @@ def check_numbers(symbol: str, fund: dict | None, pledges: dict | None, pledges_
     return findings
 
 
-def overall_status(findings: list[dict]) -> str:
+PROFIT_CHECK, BALANCE_COVERAGE = "loss", ("heavy_debt", "cash_burn")
+
+
+def overall_status(findings: list[dict], news: dict | None = None) -> str:
     """
-    'caution' if any flag fired, otherwise 'not_reviewed'. Number checks alone can never give a stock a
-    clear result: that needs the news review, which is not built yet.
+    caution        any number or verified news flag
+    no_flags       nothing fired, every article was read, and profit, debt and cash flow were checked (or do not
+                   suit this kind of company)
+    not_reviewed   everything else, including a stock with no news to read
     """
-    return "caution" if any(f["state"] == "flag" for f in findings) else "not_reviewed"
+    state = {f["check"]: f["state"] for f in findings}
+    if "flag" in state.values() or (news and news["findings"]):
+        return "caution"
+    covered = state.get(PROFIT_CHECK) == "ok" and all(state.get(c) in ("ok", "not_applicable") for c in BALANCE_COVERAGE)
+    return "no_flags" if covered and news and news["state"] == "reviewed" else "not_reviewed"

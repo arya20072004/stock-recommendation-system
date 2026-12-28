@@ -1,6 +1,7 @@
 """
 src.flags.review
-Runs the number checks for every stock on the latest published call sheet and records the result.
+Runs the number checks for every stock on the latest published call sheet, then the news review for its BUYs, and
+records both.
 
 Only the latest sheet can be reviewed: today's fundamentals say nothing honest about an older call
 (Yahoo has no point-in-time history), so there is no backfill.
@@ -62,3 +63,26 @@ def review_sheet(spec=PUBLISHED, calls: CallStore | None = None, store: FlagStor
     else:
         out["results"] = results
     return out
+
+
+def review_sheet_news(spec=PUBLISHED, calls: CallStore | None = None, store: FlagStore | None = None,
+                      symbols: list[str] | None = None, **kwargs) -> dict:
+    """News review of the latest sheet's BUYs (or `symbols`), best rank first. Safe to repeat: it only adds."""
+    from src.flags.news import review_news
+    from src.market.universe import _names_cache
+
+    calls, store = calls or CallStore(), store or FlagStore()
+    call_date = calls.latest_call_date(spec)
+    if not call_date:
+        return {"state": "no_calls"}
+    sheet = calls.calls(spec, call_date=call_date)
+    picked = sheet[sheet["symbol"].isin(symbols)] if symbols else sheet[sheet["call"] == "BUY"]
+    names = _names_cache()
+    out = review_news([{"symbol": s, "name": names.get(s) or s} for s in picked["symbol"]], store, **kwargs)
+    results = out.pop("news")
+    # Only stocks we can say something about: an unread stock has no row and stays "Not reviewed".
+    known = {s: r for s, r in results.items() if r["state"] != "partial" or r["read"] or r["findings"]}
+    out["saved"] = store.save_sheet_news(spec.spec_hash(), call_date, known)
+    out["states"] = {k: sum(r["state"] == k for r in results.values()) for k in ("reviewed", "partial", "no_news")}
+    out["flagged"] = {s: [f["title"] for f in r["findings"]] for s, r in results.items() if r["findings"]}
+    return {"state": "done", "call_date": call_date, "stocks": len(picked), **out}
