@@ -1,3 +1,14 @@
+"""
+Failure-injection script, run by hand: python tests/test_model_lifecycle_failure_injection.py
+It needs real MongoDB transactions (its own test_stock_market_db_isolated database) and overwrites its results
+CSV, so pytest skips it: under conftest's mock database it would record false failures.
+"""
+
+if __name__ != "__main__":
+    import pytest
+
+    pytest.skip("manual script: needs real MongoDB transactions", allow_module_level=True)
+
 import os
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import sys
