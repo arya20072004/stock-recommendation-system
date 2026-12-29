@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Reader page</title>
+<style>
+  :root { color-scheme: light dark; --line: light-dark(#cfd4dc, #3a4250); --soft: light-dark(#f3f5f8, #1a1f28); --accent: light-dark(#2f54c9, #8ea6ff); }
+  body { margin: 0; font: 1rem/1.55 system-ui, sans-serif; background: light-dark(#fff, #0f1319); color: light-dark(#1b2230, #e4e8ef); }
+  main { max-width: 46rem; margin: 0 auto; padding: 1.25rem 1rem 6rem; }
+  h1 { font-size: 1.25rem; margin: 0 0 .5rem; }
+  h2 { font-size: 1.2rem; line-height: 1.35; margin: .25rem 0 .5rem; }
+  .muted { font-size: .9rem; opacity: .75; }
+  .card { border: 1px solid var(--line); border-radius: .75rem; padding: 1rem; margin: 1rem 0; }
+  fieldset { border: 0; padding: 0; margin: 1rem 0 0; }
+  legend { font-weight: 600; padding: 0; margin-bottom: .4rem; }
+  label.choice { display: flex; gap: .6rem; align-items: flex-start; padding: .55rem .7rem; margin: .3rem 0; border: 1px solid var(--line); border-radius: .5rem; cursor: pointer; }
+  label.choice:has(input:checked) { border-color: var(--accent); background: var(--soft); }
+  label.choice input { margin-top: .3rem; }
+  blockquote { margin: .5rem 0; padding: .5rem .8rem; border-left: 3px solid var(--accent); background: var(--soft); }
+  button { font: inherit; padding: .55rem 1rem; border-radius: .5rem; border: 1px solid var(--line); background: var(--soft); color: inherit; cursor: pointer; }
+  button.main { background: var(--accent); border-color: var(--accent); color: light-dark(#fff, #10131a); font-weight: 600; }
+  button:disabled { opacity: .5; cursor: default; }
+  .bar { position: fixed; inset: auto 0 0; border-top: 1px solid var(--line); background: light-dark(#fff, #0f1319); }
+  .bar div { max-width: 46rem; margin: 0 auto; padding: .7rem 1rem; display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+  .bar span { margin-right: auto; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title"></h1>
+  <p class="muted" id="intro"></p>
+  <details id="help"><summary>How to answer</summary><div id="rules"></div></details>
+  <section class="card" id="item" aria-live="polite"></section>
+</main>
+<nav class="bar" aria-label="Progress"><div>
+  <span id="progress"></span>
+  <button id="back">Back</button>
+  <button id="next" class="main">Next</button>
+  <button id="save">Download answers</button>
+</div></nav>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const data = JSON.parse(document.getElementById('data').textContent)
+const key = `${data.test}/${data.sample}/${data.stage}/${data.slot}`
+let answers = {}
+try { answers = JSON.parse(localStorage.getItem(key)) || {} } catch { /* private window: answers last until the tab closes */ }
+const $ = (id) => document.getElementById(id)
+const el = (tag, props = {}, ...children) => { const n = Object.assign(document.createElement(tag), props); n.append(...children); return n }
+const done = (i) => { const a = answers[i.id]; if (!a) return false
+  return data.stage === 'citations' ? typeof a.quote_ok === 'boolean' && typeof a.sentence_ok === 'boolean'
+    : a.about === false || (a.about === true && (a.none === true || a.kinds.length > 0)) }
+const firstOpen = () => data.items.findIndex(i => !done(i))
+let at = Math.max(0, firstOpen())
+
+function keep(id, change) {
+  answers[id] = { kinds: [], ...answers[id], ...change }
+  try { localStorage.setItem(key, JSON.stringify(answers)) } catch { /* see above */ }
+  show()
+}
+function choice(type, name, text, checked, onchange) {
+  const input = el('input', { type, name, checked })
+  input.addEventListener('change', () => { onchange(input.checked); document.querySelector(`[data-key="${CSS.escape(name + text)}"]`)?.focus() })
+  input.dataset.key = name + text
+  return el('label', { className: 'choice' }, input, el('span', {}, text))
+}
+const yesNo = (item, field, question) => el('fieldset', {}, el('legend', {}, question),
+  choice('radio', field, 'Yes', answers[item.id]?.[field] === true, () => keep(item.id, { [field]: true })),
+  choice('radio', field, 'No', answers[item.id]?.[field] === false, () => keep(item.id, field === 'about' ? { about: false, kinds: [], none: false } : { [field]: false })))
+
+function show() {
+  const item = data.items[at], a = answers[item.id] ?? {}, box = $('item')
+  box.replaceChildren(
+    el('p', { className: 'muted' }, `Article ${at + 1} of ${data.items.length} · ${item.source ?? 'Unknown source'} · ${item.published_at.slice(0, 10)}`),
+    el('p', {}, 'Company: ', el('strong', {}, `${item.company} (${item.symbol})`)),
+    el('h2', {}, item.title), el('p', {}, item.summary || 'No summary.'))
+  if (data.stage === 'citations') {
+    box.append(el('p', { className: 'muted' }, 'The AI reported:'), el('p', {}, el('strong', {}, data.kinds[item.kind].name), ` — ${item.sentence}`),
+      el('p', { className: 'muted' }, 'and quoted:'), el('blockquote', {}, item.quote),
+      yesNo(item, 'quote_ok', `Does the quoted text itself report this kind of trouble at ${item.company}?`),
+      yesNo(item, 'sentence_ok', 'Is everything in the AI’s sentence supported by the article text above?'))
+  } else {
+    if (item.answers) box.append(el('p', { className: 'muted' }, 'You answered differently. Discuss it, then give one answer together:'),
+      ...item.answers.map((x, n) => el('blockquote', {}, `Reader ${n + 1}: ${x.about ? x.kinds.map(k => data.kinds[k].name).join(', ') || 'about the company, no trouble' : 'not about this company'}`)))
+    box.append(yesNo(item, 'about', `Is this article about ${item.company} itself, or its subsidiaries?`))
+    if (a.about) {
+      const kinds = a.kinds ?? []
+      box.append(el('fieldset', {}, el('legend', {}, 'Does it report any of these as having happened? Tick all that apply.'),
+        ...Object.entries(data.kinds).map(([k, v]) => choice('checkbox', 'kinds', `${v.name}: ${v.help}`, kinds.includes(k),
+          on => keep(item.id, { none: false, kinds: on ? [...kinds, k] : kinds.filter(x => x !== k) }))),
+        choice('checkbox', 'kinds', 'None of these', a.none === true, on => keep(item.id, { none: on, kinds: [] }))))
+    }
+  }
+  const n = data.items.filter(done).length
+  $('progress').textContent = `${n} of ${data.items.length} answered`
+  $('back').disabled = at === 0
+  $('next').disabled = at === data.items.length - 1
+  $('save').disabled = n < data.items.length
+}
+const go = (to) => { at = to; show(); scrollTo(0, 0) }
+$('back').onclick = () => go(at - 1)
+$('next').onclick = () => go(at + 1)
+$('save').onclick = () => {
+  const clean = Object.fromEntries(data.items.map(({ id }) => { const { none, ...a } = answers[id]; if (data.stage === 'citations') delete a.kinds; return [id, a] }))
+  const { test, sample, stage, slot } = data
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ test, sample, stage, slot, answers: clean }, null, 1)], { type: 'application/json' }))
+  el('a', { href: url, download: `${stage}_${slot}.json` }).click()
+  setTimeout(() => URL.revokeObjectURL(url), 10000)
+}
+document.title = $('title').textContent = data.title
+$('intro').textContent = data.intro
+$('rules').append(el('ul', {}, ...data.rules.map(r => el('li', {}, r))))
+$('help').open = !Object.keys(answers).length
+show()
+</script>
+</body>
+</html>

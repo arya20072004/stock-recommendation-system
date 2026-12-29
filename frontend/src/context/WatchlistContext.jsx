@@ -1,44 +1,45 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { addTickers, fetchWatchlist, removeTicker } from '../api/auth'
 
-const STORAGE_KEY = 'stockintel_watchlist'
+// Before accounts, the list lived in this browser. It is added to the first account that logs in here, once.
+const OLD_KEY = 'stockintel_watchlist'
 const WatchlistContext = createContext(null)
+const NONE = []
 
-function loadWatchlist() {
+function oldTickers() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return []
-    const parsed = JSON.parse(raw)
-    if (!Array.isArray(parsed)) return []
-    return parsed.filter(t => typeof t === 'string')
+    const parsed = JSON.parse(localStorage.getItem(OLD_KEY) ?? '[]')
+    return Array.isArray(parsed) ? parsed.filter(t => typeof t === 'string' && /^[A-Z0-9&-]{1,20}(\.NS)?$/.test(t)) : []
   } catch {
     return []
   }
 }
 
-function saveWatchlist(tickers) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(tickers))
-  } catch { /* localStorage may be full or unavailable */ }
-}
+/** The signed-in account's watchlist, saved on the server. Changes show at once and are undone if saving fails. */
+export function WatchlistProvider({ userId, children }) {
+  const client = useQueryClient()
+  const queryKey = useMemo(() => ['watchlist', userId], [userId])
+  const { data: tickers = NONE } = useQuery({ queryKey, queryFn: fetchWatchlist })
 
-export function WatchlistProvider({ children }) {
-  const [tickers, setTickers] = useState(() => loadWatchlist())
+  const { mutate } = useMutation({
+    mutationFn: ({ add, remove }) => (add ? addTickers(add) : removeTicker(remove)),
+    onMutate: async ({ add, remove }) => {
+      await client.cancelQueries({ queryKey })
+      client.setQueryData(queryKey, (list = NONE) => (add ? [...new Set([...list, ...add])] : list.filter(t => t !== remove)))
+    },
+    onSettled: () => client.invalidateQueries({ queryKey }),
+  })
 
-  useEffect(() => { saveWatchlist(tickers) }, [tickers])
+  useEffect(() => {
+    const add = oldTickers()
+    if (add.length) mutate({ add }, { onSuccess: () => localStorage.removeItem(OLD_KEY) })
+  }, [mutate])
 
-  const addToWatchlist = useCallback((ticker) => {
-    setTickers(prev => prev.includes(ticker) ? prev : [...prev, ticker])
-  }, [])
-
-  const removeFromWatchlist = useCallback((ticker) => {
-    setTickers(prev => prev.filter(t => t !== ticker))
-  }, [])
-
+  const addToWatchlist = useCallback((ticker) => mutate({ add: [ticker] }), [mutate])
+  const removeFromWatchlist = useCallback((ticker) => mutate({ remove: ticker }), [mutate])
   const isInWatchlist = useCallback((ticker) => tickers.includes(ticker), [tickers])
-
-  const toggleWatchlist = useCallback((ticker) => {
-    setTickers(prev => prev.includes(ticker) ? prev.filter(t => t !== ticker) : [...prev, ticker])
-  }, [])
+  const toggleWatchlist = useCallback((ticker) => mutate(tickers.includes(ticker) ? { remove: ticker } : { add: [ticker] }), [mutate, tickers])
 
   return (
     <WatchlistContext value={{ tickers, addToWatchlist, removeFromWatchlist, isInWatchlist, toggleWatchlist }}>

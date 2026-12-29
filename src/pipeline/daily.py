@@ -674,7 +674,8 @@ class DailyPipeline:
             from src.data.nifty50 import TICKERS
             app.app.testing = True
             with app.app.test_client() as client:
-                resp = client.get('/api/stocks/summary')
+                # The site needs a login; this key marks an in-process request (src/accounts/api.py).
+                resp = client.get('/api/stocks/summary', environ_overrides={"stockintel.internal": True})
                 if resp.status_code == 200:
                     data = resp.get_json()
                     if isinstance(data, dict) and "data" in data:

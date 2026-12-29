@@ -41,6 +41,17 @@ from src.market.api import bp as market_bp  # noqa: E402
 app.register_blueprint(market_bp)
 from src.positions.api import bp as positions_bp  # noqa: E402
 app.register_blueprint(positions_bp)
+from src.flags.api import bp as flags_bp  # noqa: E402
+app.register_blueprint(flags_bp)
+from src.shortlist.api import bp as shortlist_bp  # noqa: E402
+app.register_blueprint(shortlist_bp)
+from src.sizing.api import bp as sizing_bp  # noqa: E402
+app.register_blueprint(sizing_bp)
+from src.alerts.api import bp as alerts_bp  # noqa: E402
+app.register_blueprint(alerts_bp)
+# Every route needs a login (src/accounts/api.py); accounts are made with scripts/users.py.
+from src.accounts.api import protect  # noqa: E402
+protect(app)
 
 # --- DATABASE & MODEL LOADING ---
 client = MongoClient(MONGO_URI)

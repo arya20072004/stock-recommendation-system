@@ -227,7 +227,8 @@ Each major page must have one dominant responsibility.
   -----------------------------------------------------------------------
   Page                                Dominant question
   ----------------------------------- -----------------------------------
-  Dashboard                           What is happening right now?
+  Dashboard                           What should I do today? (changed
+                                      29 Dec 2026, see doc 05 section 3)
 
   Recommendations                     What does StockIntel currently
                                       recommend?

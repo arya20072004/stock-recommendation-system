@@ -28,8 +28,8 @@ def store(tmp_path, monkeypatch):
     monkeypatch.setattr(review, "load_price_history", _fake_history)
     monkeypatch.setattr(api, "latest_calls", lambda: {})
     db = tmp_path / "positions.db"
-    monkeypatch.setattr(api, "PositionStore", lambda: PositionStore(db))
-    return PositionStore(db)
+    monkeypatch.setattr(api, "PositionStore", lambda user_id: PositionStore(db, user_id))
+    return PositionStore(db, user_id=1)
 
 
 @pytest.fixture()
@@ -77,6 +77,14 @@ def test_add_list_and_totals(client):
     assert meta["valued_positions"] == 1 and meta["invested"] == 1000
     drop = next(i for i in body["data"] if i["symbol"] == "DROP")
     assert drop["advice"]["attention"] and drop["advice"]["level_hit"]["kind"] == "STOP"
+
+
+def test_home_counts_stocks_not_lots(client, store):
+    for symbol in ("DROP", "DROP", "ABC"):
+        client.post("/api/positions", json={"symbol": symbol, "buy_price": 100, "buy_date": BUY_DAY})
+    store.add("NOPE", 100.0, BUY_DAY)       # its price data has gone: it must not count as on plan
+    meta = client.get("/api/positions").get_json()["meta"]
+    assert (meta["open"], meta["stocks"], meta["attention_stocks"], meta["unchecked_stocks"]) == (4, 3, 1, 1)
 
 
 def test_nightly_review_flags_changed_actions(client, store):

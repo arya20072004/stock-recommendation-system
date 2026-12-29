@@ -26,6 +26,8 @@ import { toTradingViewUrl } from '../utils/tradingViewSymbols'
 import { formatDate, formatPct } from '../utils/callFormat'
 import { formatNumber } from '../utils/marketFormat'
 import { PledgeCard } from '../components/stock/PledgeCard'
+import { SizeCard } from '../components/calls/SizeCard'
+import { RedFlagCard } from '../components/calls/RedFlags'
 import './stock-page.css'
 
 const TABS = [
@@ -164,6 +166,8 @@ export function StockPage() {
             <Card><p className="tab-note">No Investor call for this stock today. Calls cover the 500 most liquid stocks.</p></Card>
           )}
           {lots.length > 0 && <HoldingCard lots={lots} />}
+          {call && <SizeCard call={call} />}
+          <RedFlagCard symbol={symbol} />
           <PledgeCard pledges={meta.data?.meta?.pledges} />
           {hasLegacy && (
             <Link className="legacy-link" to={`/research/stocks/${encodeURIComponent(watchKey)}`}>

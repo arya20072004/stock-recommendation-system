@@ -15,10 +15,14 @@ import { InvestorCallCard } from '../components/calls/InvestorCallCard'
 import { CallChanges } from '../components/calls/CallChanges'
 import { OpenCalls } from '../components/calls/OpenCalls'
 import { CallBadge, CallSince, ReasonList } from '../components/calls/CallParts'
+import { FlagBadge, RedFlagCard } from '../components/calls/RedFlags'
+import { Shortlist } from '../components/calls/Shortlist'
+import { SizeCard } from '../components/calls/SizeCard'
 import { StockTable } from '../components/market/StockTable'
 import { STOCK_COLUMNS } from '../components/market/stockColumns'
 import { Pct } from '../components/market/Pct'
 import { useCallChanges, useCallSheet, useTrackRecord } from '../hooks/useCalls'
+import { useFlagSheet } from '../hooks/useFlags'
 import { useMarketSnapshot } from '../hooks/useMarket'
 import { useHoldingsBySymbol } from '../hooks/usePositions'
 import { callLabel, formatChance, formatDate, formatPct } from '../utils/callFormat'
@@ -47,6 +51,8 @@ const CALL_COLUMNS = {
     render: (r) => <span className="level-cell"><span className="mono">{price(r.target_price)}</span><Pct value={r.target_pct} /></span> },
   p_target: { key: 'p_target', label: 'Target first', title: 'Modelled chance the target is reached before the stop-loss', align: 'right',
     value: (r) => r.p_target, render: (r) => <span className="mono">{formatChance(r.p_target)}</span> },
+  flags: { key: 'flags', label: 'Red flags', title: 'Checks on profit, debt, cash flow, promoter pledges and recent news. Not part of the call.',
+    value: (r) => (r.flags ? r.flags.flags.length : null), render: (r) => <FlagBadge flags={r.flags} /> },
   reasons: { key: 'reasons', label: 'Main reasons', render: (r) => (r.call === 'SELL'
     ? <ReasonList reasons={r.reasons_against} limit={2} tone="negative" />
     : <ReasonList reasons={r.reasons_for} limit={2} tone="positive" />) },
@@ -72,6 +78,7 @@ export function TradeCalls() {
   const sheetQuery = useCallSheet(date)
   const changes = useCallChanges(date)
   const record = useTrackRecord()
+  const flagSheet = useFlagSheet(date)
   const snapshot = useMarketSnapshot()
   const holdings = useHoldingsBySymbol()
   const [search, setSearch] = useState('')
@@ -98,9 +105,10 @@ export function TradeCalls() {
     const bySymbol = snapshot.data?.bySymbol
     return sheet.data.map(c => {
       const m = bySymbol?.get(c.symbol)
-      return { ...(m ?? {}), ...c, name: m?.name, close: m?.close, date: m?.date, held: holdings.has(c.symbol) }
+      return { ...(m ?? {}), ...c, name: m?.name, close: m?.close, date: m?.date, held: holdings.has(c.symbol),
+        flags: flagSheet.data?.meta?.call_date === c.call_date ? flagSheet.data.data[c.symbol] : undefined }
     })
-  }, [sheet, snapshot.data, holdings])
+  }, [sheet, snapshot.data, holdings, flagSheet.data])
 
   const filtered = useMemo(() => {
     let out = rows
@@ -148,7 +156,7 @@ export function TradeCalls() {
   const hasNewer = rows.some(r => r.date && r.date > r.data_through)
   const since = hasNewer ? [CALL_COLUMNS.now] : [{ ...STOCK_COLUMNS.chg_pct, key: 'chg_pct', label: 'Day' }]
   const columns = callFilter === 'BUY'
-    ? [CALL_COLUMNS.rank, CALL_COLUMNS.stock, CALL_COLUMNS.ref, CALL_COLUMNS.stop, CALL_COLUMNS.target, CALL_COLUMNS.p_target,
+    ? [CALL_COLUMNS.rank, CALL_COLUMNS.stock, CALL_COLUMNS.ref, CALL_COLUMNS.stop, CALL_COLUMNS.target, CALL_COLUMNS.p_target, CALL_COLUMNS.flags,
       ...since, { ...STOCK_COLUMNS.res_date, key: 'res_date' }, { ...STOCK_COLUMNS.spark, key: 'spark' }]
     : [CALL_COLUMNS.rank, CALL_COLUMNS.stock, CALL_COLUMNS.call, CALL_COLUMNS.ref, ...since,
       { ...STOCK_COLUMNS.r1m, key: 'r1m' }, CALL_COLUMNS.reasons]
@@ -196,6 +204,8 @@ export function TradeCalls() {
         </p>
       )}
 
+      {callFilter === 'BUY' && <Shortlist date={meta.call_date} onSelect={select} />}
+
       <CallChanges changes={changes.data} onSelect={(symbol, call) => { setParam('call', call === 'BUY' ? null : call); setSelected(symbol) }} />
 
       {filtered.length === 0 ? (
@@ -222,6 +232,8 @@ export function TradeCalls() {
                 <h2 className="section-label">{active.symbol} · {active.name || active.sector}</h2>
               </div>
               <InvestorCallCard call={active} spec={spec} />
+              <SizeCard call={active} />
+              <RedFlagCard symbol={active.symbol} date={active.call_date} />
               <div className="calls-detail__actions">
                 <Button as={Link} variant="secondary" to={`/stocks/${encodeURIComponent(active.symbol)}`}>
                   <LineChart size={16} aria-hidden="true" />Chart, financials &amp; news
