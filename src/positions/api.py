@@ -121,6 +121,10 @@ def _totals(items: list[dict]) -> dict:
     value = sum(i["advice"]["value"] for i in valued)
     closed = [i for i in items if i["status"] == "CLOSED" and i["result"].get("pnl_abs") is not None]
     dates = [i["advice"]["last_date"] for i in open_items if i["advice"]]
+    # Per stock, not per lot: a stock with one lot to act on needs attention; one that failed is never "on plan".
+    stocks = {i["symbol"] for i in open_items}
+    attention = {i["symbol"] for i in open_items if i["advice"] and i["advice"]["attention"]}
+    unchecked = {i["symbol"] for i in open_items if i["error"]} - attention
     actions: dict[str, int] = {}
     for i in open_items:
         if i["advice"]:
@@ -128,6 +132,7 @@ def _totals(items: list[dict]) -> dict:
     return {
         "open": len(open_items), "closed": len(items) - len(open_items),
         "attention": sum(1 for i in open_items if i["advice"] and i["advice"]["attention"]),
+        "stocks": len(stocks), "attention_stocks": len(attention), "unchecked_stocks": len(unchecked),
         "changed": sum(1 for i in open_items if i["changed"]),
         "errors": sum(1 for i in open_items if i["error"]),
         "actions": actions,

@@ -79,6 +79,14 @@ def test_add_list_and_totals(client):
     assert drop["advice"]["attention"] and drop["advice"]["level_hit"]["kind"] == "STOP"
 
 
+def test_home_counts_stocks_not_lots(client, store):
+    for symbol in ("DROP", "DROP", "ABC"):
+        client.post("/api/positions", json={"symbol": symbol, "buy_price": 100, "buy_date": BUY_DAY})
+    store.add("NOPE", 100.0, BUY_DAY)       # its price data has gone: it must not count as on plan
+    meta = client.get("/api/positions").get_json()["meta"]
+    assert (meta["open"], meta["stocks"], meta["attention_stocks"], meta["unchecked_stocks"]) == (4, 3, 1, 1)
+
+
 def test_nightly_review_flags_changed_actions(client, store):
     pid = client.post("/api/positions", json={"symbol": "DROP", "buy_price": 100, "buy_date": BUY_DAY}).get_json()["data"]["id"]
     store.save_review(pid, "2026-08-27", "HOLD", {})

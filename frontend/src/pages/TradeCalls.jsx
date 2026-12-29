@@ -110,8 +110,6 @@ export function TradeCalls() {
     })
   }, [sheet, snapshot.data, holdings, flagSheet.data])
 
-  const bySymbol = useMemo(() => new Map(rows.map(r => [r.symbol, r])), [rows])
-
   const filtered = useMemo(() => {
     let out = rows
     if (callFilter !== 'ALL') out = out.filter(r => r.call === callFilter)
@@ -206,7 +204,7 @@ export function TradeCalls() {
         </p>
       )}
 
-      {callFilter === 'BUY' && <Shortlist date={meta.call_date} rows={bySymbol} onSelect={select} />}
+      {callFilter === 'BUY' && <Shortlist date={meta.call_date} onSelect={select} />}
 
       <CallChanges changes={changes.data} onSelect={(symbol, call) => { setParam('call', call === 'BUY' ? null : call); setSelected(symbol) }} />
 

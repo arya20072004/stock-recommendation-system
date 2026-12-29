@@ -65,9 +65,12 @@ class Flags:
         return [{"symbol": s, "status": v} for s, v in self.statuses.items()]
 
 
-ROWS = [{"symbol": "AAA", "rank": 1, "sector": "Health", "call": "BUY", "ref_price": 100.0, "stop_price": 90.0},
-        {"symbol": "BBB", "rank": 2, "sector": "Auto", "call": "BUY", "ref_price": 5000.0, "stop_price": 4900.0},
-        {"symbol": "CCC", "rank": 3, "sector": "IT", "call": "HOLD", "ref_price": 10.0, "stop_price": 9.0}]
+ROWS = [{"symbol": "AAA", "rank": 1, "sector": "Health", "call": "BUY", "ref_price": 100.0, "stop_price": 90.0,
+         "stop_pct": 0.1, "target_pct": 0.2},
+        {"symbol": "BBB", "rank": 2, "sector": "Auto", "call": "BUY", "ref_price": 5000.0, "stop_price": 4900.0,
+         "stop_pct": 0.02, "target_pct": 0.04},
+        {"symbol": "CCC", "rank": 3, "sector": "IT", "call": "HOLD", "ref_price": 10.0, "stop_price": 9.0,
+         "stop_pct": 0.1, "target_pct": 0.2}]
 
 
 def test_record_is_made_before_the_open_and_never_after(tmp_path):
@@ -103,11 +106,14 @@ def client(tmp_path, monkeypatch):
     return app.test_client()
 
 
-def test_shortlist_api(client):
+def test_shortlist_api(client, monkeypatch):
+    monkeypatch.setattr(shortlist_api, "CallStore", lambda: Calls(ROWS))
+    monkeypatch.setattr(shortlist_api, "FlagStore", lambda: Flags({"AAA": "caution"}))   # flagged after the list was made
     assert client.get("/api/shortlist").get_json()["meta"]["available"] is False
     make_shortlist(calls=Calls(ROWS), flags=Flags({"AAA": "no_flags", "BBB": "caution"}), now=BEFORE)
     body = client.get("/api/shortlist").get_json()
-    assert body["data"] == [{"symbol": "AAA", "rank": 1, "sector": "Health"}] and body["meta"]["buys"] == 2
+    assert body["data"] == [{"symbol": "AAA", "rank": 1, "sector": "Health", "ref_price": 100.0, "stop_pct": 0.1,
+                             "target_pct": 0.2, "status_now": "caution"}] and body["meta"]["buys"] == 2
     assert [(x["reason"], x["count"]) for x in body["meta"]["left_out"]] == [("caution", 1)]
     assert client.get("/api/shortlist?date=2020-01-01").get_json()["data"] == []
 

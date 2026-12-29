@@ -235,6 +235,14 @@ All pages must support:
 
 # 3. Dashboard
 
+> **Changed 29 Dec 2026 (project owner's capstone brief, which overrides sections 3.2, 3.3 and 3.7 below).** The page
+> opens with what the user should do, and adapts to what they hold:
+> 1. With open positions: "X of your Y stocks need attention", then the shortlist.
+> 2. Without: "5 stocks worth looking at today", then how to add positions.
+> 3. Market context, call changes, sectors, movers, watchlist and news follow, on phones too.
+>
+> Counts are per stock, not per lot. A position that could not be checked is never counted as on plan.
+
 ## 3.1 Purpose
 
 The Dashboard is the high-level StockIntel intelligence overview.

@@ -5,10 +5,12 @@ import { ErrorState } from '../components/common/ErrorState'
 import { Skeleton } from '../components/common/Skeleton'
 import { PageHeader } from '../components/layout/PageHeader'
 import { MarketStrip } from '../components/dashboard/MarketStrip'
-import { MoversPanel, NewsPanel, PositionsPanel, SectorBoard, TopBuysPanel, WatchlistPanel } from '../components/dashboard/HomePanels'
+import { AddPositionsCard, MoversPanel, NewsPanel, PositionsPanel, SectorBoard, TopBuysPanel, WatchlistPanel } from '../components/dashboard/HomePanels'
+import { Shortlist } from '../components/calls/Shortlist'
 import { CallChanges } from '../components/calls/CallChanges'
 import { useMarketSnapshot, toSymbol } from '../hooks/useMarket'
 import { useCallChanges } from '../hooks/useCalls'
+import { useShortlist } from '../hooks/useShortlist'
 import { usePositions } from '../hooks/usePositions'
 import { useWatchlist } from '../context/WatchlistContext'
 import { fetchNewsStories } from '../api/market'
@@ -17,13 +19,15 @@ import '../components/market/market.css'
 import './dashboard-page.css'
 
 /**
- * Home: the calls and the user's own positions first, then the market around them.
+ * Home opens with what to do. Someone with positions sees which of their stocks need attention, then the shortlist;
+ * someone without sees the shortlist, then how to add positions. The market around them comes after.
  * Everything except positions, call changes and news comes from the one cached market snapshot.
  */
 export function Dashboard() {
   const snapshot = useMarketSnapshot()
   const positions = usePositions()
   const changes = useCallChanges()
+  const shortlist = useShortlist()
   const { tickers } = useWatchlist()
 
   const data = snapshot.data
@@ -69,14 +73,24 @@ export function Dashboard() {
     )
   }
 
+  const callDate = data.meta.calls?.call_date
+  const holds = positions.data?.meta?.open > 0
+  // A list left over from an earlier night is not today's: show the top BUYs instead.
+  const picks = shortlist.isLoading ? <Skeleton className="home-skeleton home-skeleton--lead" />
+    : callDate && shortlist.data?.meta?.call_date === callDate ? <Shortlist date={callDate} />
+      : <TopBuysPanel stocks={data.stocks} meta={data.meta} />
+
   return (
     <div className="home">
       {header}
+      {positions.isLoading ? <Skeleton className="home-skeleton home-skeleton--lead" />
+        : positions.isError ? <ErrorState title="Your positions could not be loaded" description={positions.error.message} />
+          : holds && <PositionsPanel positions={positions.data} />}
+      {picks}
+      {positions.isSuccess && !holds && <AddPositionsCard />}
       <MarketStrip market={data.market} />
       <div className="home-grid">
         <div className="home-main">
-          <PositionsPanel positions={positions.data} />
-          <TopBuysPanel stocks={data.stocks} meta={data.meta} />
           <CallChanges changes={changes.data} limitPerGroup={8} />
           <SectorBoard sectors={data.market.sectors} />
         </div>

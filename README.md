@@ -144,8 +144,9 @@ Sessions last 30 days. Five wrong passwords in 15 minutes block that username un
 /api/watchlist`, `DELETE /api/watchlist/<ticker>`. `app.py` still runs Flask's debug server, for this PC only: use a
 proper server with HTTPS before others connect.
 
-- **Dashboard** (`/dashboard`): index strip and Nifty 500 breadth, My Positions alerts, top BUY calls with their plans,
-  what changed since the previous call sheet, sector board, movers, watchlist, and news on the stocks you hold or watch.
+- **Dashboard** (`/dashboard`): opens with "X of your Y stocks need attention" if you hold any, otherwise with the
+  shortlist. Then the index strip and Nifty 500 breadth, what changed since the previous call sheet, sector board,
+  movers, watchlist, and news on the stocks you hold or watch.
 - **Calls** (`/calls`): the call sheet joined with market data, filters, "New" / "BUY since" markers, the change list,
   the full call card, the **Open calls** live view and the forward track record.
 - **Screener** (`/screener`): every stock on the site with ready-made screens; call, sector, market-cap, technical and

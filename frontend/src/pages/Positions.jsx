@@ -36,6 +36,16 @@ export function Positions() {
   const [form, setForm] = useState(null)        // null | { mode: 'add' | 'edit', position? }
   const [selectedId, setSelectedId] = useState(null)
 
+  // The home page links to one position with /positions?show=<id>.
+  useEffect(() => {
+    if (!params.has('show')) return
+    setSelectedId(Number(params.get('show')))
+    const next = new URLSearchParams(params)
+    next.delete('show')
+    setParams(next, { replace: true })
+    setTimeout(() => document.getElementById('position-detail')?.scrollIntoView({ block: 'start' }), 300)
+  }, [params, setParams])
+
   // Links like /positions?add=TCS&price=3500 (from Calls and stock pages) open the form pre-filled;
   // &date=...&check=1 (old /advisor links) also checks the position straight away, without saving it.
   useEffect(() => {

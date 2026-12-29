@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, BellRing, BriefcaseBusiness, Plus } from 'lucide-react'
+import { ArrowRight, BellRing, BriefcaseBusiness, CircleAlert, CircleCheck, Plus } from 'lucide-react'
 import { Badge } from '../common/Badge'
 import { Button } from '../common/Button'
 import { Card } from '../common/Card'
@@ -10,13 +10,15 @@ import { Pct } from '../market/Pct'
 import { StockTable } from '../market/StockTable'
 import { StoryCard } from '../news/StoryCard'
 import { useMarketSnapshot } from '../../hooks/useMarket'
+import { useFlagSheet } from '../../hooks/useFlags'
 import { useMySymbols } from '../../hooks/useNews'
 import { formatChance, formatDate, formatPct } from '../../utils/callFormat'
 import { formatCurrency } from '../../utils/formatters'
 
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 const signedRupees = (v) => (v == null ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${formatCurrency(Math.abs(v))}`)
 
-/** Today's strongest BUY calls with their plan. */
+/** The strongest BUY calls with their plan: shown when there is no shortlist for the latest calls. */
 export function TopBuysPanel({ stocks, meta, limit = 8 }) {
   const buys = useMemo(() => stocks.filter(s => s.call === 'BUY').sort((a, b) => a.call_rank - b.call_rank).slice(0, limit), [stocks, limit])
   const calls = meta?.calls
@@ -40,52 +42,67 @@ export function TopBuysPanel({ stocks, meta, limit = 8 }) {
   )
 }
 
-/** The user's holdings: what needs doing tonight. */
-export function PositionsPanel({ positions }) {
-  const meta = positions?.meta
-  const open = (positions?.data ?? []).filter(p => p.status === 'OPEN')
-  if (!positions) return null
-  if (!open.length) {
-    return (
-      <Card className="positions-cta">
-        <BriefcaseBusiness size={20} aria-hidden="true" />
-        <div>
-          <h2>Track what you own</h2>
-          <p>Add your holdings with the price you paid. Each gets its own stop-loss, target and review date, checked every evening.</p>
-        </div>
-        <Button as={Link} variant="secondary" to="/positions?add="><Plus size={15} aria-hidden="true" />Add a position</Button>
-      </Card>
-    )
-  }
-  const attention = open.filter(p => p.advice?.attention)
+/** Shown to someone with no open positions. */
+export function AddPositionsCard() {
   return (
-    <Card className="panel">
+    <Card className="positions-cta">
+      <BriefcaseBusiness size={20} aria-hidden="true" />
+      <div>
+        <h2>Already own some stocks?</h2>
+        <p>Add them with the price you paid. Each gets its own stop-loss, target and review date, checked every evening, and this page will open with the ones that need attention.</p>
+      </div>
+      <Button as={Link} variant="secondary" to="/positions?add="><Plus size={15} aria-hidden="true" />Add a position</Button>
+    </Card>
+  )
+}
+
+/** "X of your Y stocks need attention": what the user should do, first on the page for anyone with positions. */
+export function PositionsPanel({ positions }) {
+  const flagSheet = useFlagSheet()
+  const { data, meta } = positions
+  const open = data.filter(p => p.status === 'OPEN')
+  const rows = [...open.filter(p => p.advice?.attention), ...open.filter(p => p.error)]
+  const flagged = [...new Set(open.map(p => p.symbol))].filter(s => flagSheet.data?.data?.[s]?.status === 'caution').sort()
+  const { stocks, attention_stocks: due, unchecked_stocks: unchecked } = meta
+  const checked = stocks - unchecked
+  const title = due ? `${due} of your ${plural(stocks, 'stock')} need${due === 1 ? 's' : ''} attention`
+    : !checked ? 'Your stocks could not be checked'
+      : unchecked ? `${checked} of your ${plural(stocks, 'stock')} ${checked === 1 ? 'is' : 'are'} on plan`
+        : stocks === 1 ? 'Your stock is on plan' : `All ${stocks} of your stocks are on plan`
+  const Icon = due ? BellRing : unchecked ? CircleAlert : CircleCheck
+  return (
+    <Card className={`panel home-lead ${due ? 'home-lead--due' : ''}`.trim()} aria-labelledby="home-lead-heading">
       <div className="panel-head">
         <div>
-          <h2>My positions</h2>
+          <h2 id="home-lead-heading"><Icon size={18} aria-hidden="true" />{title}</h2>
           <p>
-            {open.length} open{meta.as_of ? ` · checked against the ${formatDate(meta.as_of)} close` : ''}
-            {meta.pnl_abs != null && <> · <span className={meta.pnl_abs >= 0 ? 'text-up' : 'text-down'}>{signedRupees(meta.pnl_abs)} ({formatPct(meta.pnl)})</span></>}
+            {meta.as_of ? `Checked against the ${formatDate(meta.as_of)} close` : 'Waiting for prices'}
+            {unchecked > 0 && ` · ${unchecked} could not be checked`}
+            {meta.pnl_abs != null && <> · <span className={meta.pnl_abs >= 0 ? 'text-up' : 'text-down'}>{signedRupees(meta.pnl_abs)} ({formatPct(meta.pnl)})</span>
+              {meta.valued_positions < meta.open && ' on those with a quantity'}</>}
           </p>
         </div>
-        <Link to="/positions" className="section-link">Open My Positions<ArrowRight size={14} aria-hidden="true" /></Link>
+        <Link to="/positions" className="section-link">My Positions<ArrowRight size={14} aria-hidden="true" /></Link>
       </div>
-      {attention.length ? (
+      {rows.length ? (
         <ul className="home-attention">
-          {attention.map(p => (
+          {rows.map(p => (
             <li key={p.id}>
-              <Link to="/positions" className="home-attention__item">
-                <BellRing size={15} aria-hidden="true" />
+              <Link to={`/positions?show=${p.id}`} className="home-attention__item">
                 <strong>{p.symbol}</strong>
-                <ActionBadge action={p.advice.action} />
+                {p.advice ? <ActionBadge action={p.advice.action} /> : <Badge tone="warning">Not checked</Badge>}
                 {p.changed && <Badge tone="info">New</Badge>}
-                <span className="home-attention__pnl"><Pct value={p.advice.pnl} /></span>
+                {p.advice && <span className="home-attention__pnl"><Pct value={p.advice.pnl} /></span>}
+                <span className="home-attention__why">{p.advice?.why ?? p.error}</span>
               </Link>
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="panel-foot home-on-plan">All {open.length} positions are on plan: no stop-loss or target reached, none past the review date.</p>
+      ) : <p className="panel-foot home-on-plan">No stop-loss or target reached, and none past the review date.</p>}
+      {flagged.length > 0 && (
+        <p className="panel-foot home-flags">Red flags on stocks you own: {flagged.map((s, i) => (
+          <span key={s}>{i > 0 && ', '}<Link to={`/stocks/${encodeURIComponent(s)}`}>{s}</Link></span>
+        ))}. These are facts to read, not a signal to sell.</p>
       )}
     </Card>
   )
