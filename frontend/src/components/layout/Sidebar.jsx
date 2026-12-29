@@ -1,6 +1,7 @@
-import { BarChart3, BookOpenCheck, BrainCircuit, BriefcaseBusiness, CalendarDays, ChartNoAxesCombined, Crosshair, LayoutDashboard, ListFilter, Newspaper, Star, X } from 'lucide-react'
+import { BarChart3, BookOpenCheck, BrainCircuit, BriefcaseBusiness, CalendarDays, ChartNoAxesCombined, Crosshair, LayoutDashboard, ListFilter, LogOut, Newspaper, Star, UserRound, X } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { Button } from '../common/Button'
+import { useLogout, useMe } from '../../hooks/useAuth'
 import './layout.css'
 
 const groups = [
@@ -23,6 +24,21 @@ const groups = [
   ] },
 ]
 
+function AccountFooter({ onClose }) {
+  const { data: me } = useMe()
+  const logout = useLogout()
+  return (
+    <div className="sidebar__account">
+      <NavLink to="/account" onClick={onClose} className={({ isActive }) => `nav-item ${isActive ? 'nav-item--active' : ''}`}>
+        <UserRound size={18} aria-hidden="true" /><span>{me?.name}</span>
+      </NavLink>
+      <Button variant="ghost" onClick={() => logout.mutate()} disabled={logout.isPending} aria-label="Log out" title="Log out">
+        <LogOut size={18} aria-hidden="true" />
+      </Button>
+    </div>
+  )
+}
+
 export function Sidebar({ isOpen, onClose }) {
   return (
     <aside className={`sidebar ${isOpen ? 'sidebar--open' : ''}`} aria-label="Primary navigation">
@@ -44,6 +60,7 @@ export function Sidebar({ isOpen, onClose }) {
           </section>
         ))}
       </nav>
+      <AccountFooter onClose={onClose} />
     </aside>
   )
 }

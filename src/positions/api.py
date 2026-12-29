@@ -1,6 +1,6 @@
 """
 src.positions.api
-"My Positions": the user's holdings, each with the advisor's action for the latest session.
+"My Positions": the signed-in user's holdings, each with the advisor's action for the latest session.
 
     GET    /api/positions                 every position (?status=OPEN|CLOSED) with live advice + totals
     POST   /api/positions                 {symbol, buy_price, buy_date, qty?, profile?, note?}
@@ -10,7 +10,8 @@ src.positions.api
     DELETE /api/positions/<id>
 
 Advice is computed on request (a few milliseconds per position from the per-stock price files),
-so a position added during the day gets its plan straight away. The nightly review
+so a position added during the day gets its plan straight away. Another account's position
+is a 404, like one that does not exist. The nightly review
 (`review_open_positions`) stores each action, which is how "changed since the last session" works.
 """
 
@@ -21,6 +22,7 @@ import logging
 import pandas as pd
 from flask import Blueprint, jsonify, request
 
+from src.accounts.api import current_user, no_store
 from src.calls.advisor import PROFILES, AdvisorError
 from src.http_utils import gzip_json, json_safe
 from src.positions.review import closed_result, evaluate, latest_calls
@@ -30,10 +32,15 @@ logger = logging.getLogger(__name__)
 
 bp = Blueprint("positions", __name__, url_prefix="/api/positions")
 bp.after_request(gzip_json)
+bp.after_request(no_store)
 
 
 class InputError(ValueError):
     pass
+
+
+def _my_store() -> PositionStore:
+    return PositionStore(user_id=current_user()["id"])
 
 
 def _parse(body: dict, partial: bool = False) -> dict:
@@ -136,7 +143,7 @@ def _totals(items: list[dict]) -> dict:
 
 @bp.get("")
 def list_positions():
-    store = PositionStore()
+    store = _my_store()
     status = (request.args.get("status") or "").upper() or None
     if status not in (None, "OPEN", "CLOSED"):
         return jsonify({"error": "status must be OPEN or CLOSED"}), 400
@@ -147,7 +154,7 @@ def list_positions():
 
 @bp.post("")
 def add_position():
-    store = PositionStore()
+    store = _my_store()
     try:
         fields = _parse(request.get_json(silent=True) or {})
         # Check the stock and date before saving: an unknown symbol or a date without prices is rejected.
@@ -160,7 +167,7 @@ def add_position():
 
 @bp.patch("/<int:position_id>")
 def update_position(position_id: int):
-    store = PositionStore()
+    store = _my_store()
     current = store.get(position_id)
     if not current:
         return jsonify({"error": "No such position."}), 404
@@ -176,7 +183,7 @@ def update_position(position_id: int):
 
 @bp.post("/<int:position_id>/close")
 def close_position(position_id: int):
-    store = PositionStore()
+    store = _my_store()
     current = store.get(position_id)
     if not current:
         return jsonify({"error": "No such position."}), 404
@@ -194,7 +201,7 @@ def close_position(position_id: int):
 
 @bp.post("/<int:position_id>/reopen")
 def reopen_position(position_id: int):
-    store = PositionStore()
+    store = _my_store()
     if not store.get(position_id):
         return jsonify({"error": "No such position."}), 404
     position = store.reopen(position_id)
@@ -203,6 +210,6 @@ def reopen_position(position_id: int):
 
 @bp.delete("/<int:position_id>")
 def delete_position(position_id: int):
-    if not PositionStore().delete(position_id):
+    if not _my_store().delete(position_id):
         return jsonify({"error": "No such position."}), 404
     return jsonify({"data": {"deleted": position_id}})

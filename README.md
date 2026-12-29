@@ -122,6 +122,19 @@ Endpoints (`src/flags/api.py`): `GET /api/flags`, `GET /api/flags/<symbol>` (bot
 
 ## Web app
 Run `python app.py` (Flask, port 5000) and `npm run dev` in `frontend/` (Vite proxies `/api` to Flask).
+
+**Login:** every page and endpoint needs an account. There is no sign-up; whoever runs the PC creates accounts and types
+the password (`src/accounts/`, stored as a scrypt hash in `data/user/accounts.db`; `ACCOUNTS_DB` overrides it).
+```powershell
+python scripts/users.py add asha --name "Asha R"   # asks for a password
+python scripts/users.py password asha              # forgotten password: set a new one, sign out everywhere
+python scripts/users.py disable asha               # block an account, keep its data
+```
+Sessions last 30 days. Five wrong passwords in 15 minutes block that username until the window passes. Endpoints
+(`src/accounts/api.py`): `POST /api/auth/login`, `/logout`, `/password`, `GET /api/auth/me`, and `GET`/`POST
+/api/watchlist`, `DELETE /api/watchlist/<ticker>`. `app.py` still runs Flask's debug server, for this PC only: use a
+proper server with HTTPS before others connect.
+
 - **Dashboard** (`/dashboard`): index strip and Nifty 500 breadth, My Positions alerts, top BUY calls with their plans,
   what changed since the previous call sheet, sector board, movers, watchlist, and news on the stocks you hold or watch.
 - **Calls** (`/calls`): the call sheet joined with market data, filters, "New" / "BUY since" markers, the change list,
@@ -140,8 +153,8 @@ Run `python app.py` (Flask, port 5000) and `npm run dev` in `frontend/` (Vite pr
   the retired Nifty 50 model's archived record, each page marked as retired.
 
 ## My Positions
-Holdings are stored server-side in `data/user/positions.db` (`POSITIONS_DB` overrides the path). There are no
-accounts, so do not expose the API publicly.
+Holdings are stored server-side in `data/user/positions.db` (`POSITIONS_DB` overrides the path). Each account sees only
+its own; the nightly review covers everyone's.
 - **The plan:** each open position gets one built from your own buy price: stop 3× ATR at entry, target 2× that
   distance, review after 60 sessions.
 - **One action:** HOLD, BOOK PROFIT, EXIT, CONSIDER SELLING, SELL (TIME'S UP) or HOLD (RENEW PLAN).
@@ -293,6 +306,7 @@ against `scripts/check-budget.mjs`. The limits, and the sizes on 29 Nov 2026:
 stock_recommendations/
 ├── app.py                     # Flask app: /api/calls, /api/market, /api/positions (+ legacy endpoints)
 ├── src/
+│   ├── accounts/              # login, sessions, watchlists and the gate in front of every route
 │   ├── calls/                 # call specs, nightly engine, store, advisor, open-calls replay, forward review, API
 │   ├── market/                # web-app market data: prices, indices, fundamentals, snapshot, news, calendar, pledges
 │   ├── positions/             # My Positions store, review and API

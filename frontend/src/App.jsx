@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useParams, useSearchParams } from 'react-router-dom'
+import { AuthGate } from './components/account/AuthGate'
 import { AppLayout } from './components/layout/AppLayout'
 import { Dashboard } from './pages/Dashboard'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -18,6 +19,7 @@ const PredictionHistory = lazy(() => import('./pages/PredictionHistory').then(m 
 const PredictionDetail = lazy(() => import('./pages/PredictionDetail').then(m => ({ default: m.PredictionDetail })))
 const TradeCalls = lazy(() => import('./pages/TradeCalls').then(m => ({ default: m.TradeCalls })))
 const Positions = lazy(() => import('./pages/Positions').then(m => ({ default: m.Positions })))
+const Account = lazy(() => import('./pages/Account').then(m => ({ default: m.Account })))
 const ModelIntelligence = lazy(() => import('./pages/ModelIntelligence').then(m => ({ default: m.ModelIntelligence })))
 
 /** The Position Advisor is now part of My Positions ("Check without saving"); old links keep their numbers. */
@@ -46,7 +48,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route element={<AppLayout />}>
+        <Route element={<AuthGate><AppLayout /></AuthGate>}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/stocks" element={<Navigate to="/screener" replace />} />
           <Route path="/stocks/:ticker" element={<SuspenseWrapper><StockPage /></SuspenseWrapper>} />
@@ -65,6 +67,7 @@ export default function App() {
           <Route path="/predictions/history" element={<SuspenseWrapper><PredictionHistory /></SuspenseWrapper>} />
           <Route path="/predictions/:id" element={<SuspenseWrapper><PredictionDetail /></SuspenseWrapper>} />
           <Route path="/model" element={<SuspenseWrapper><ModelIntelligence /></SuspenseWrapper>} />
+          <Route path="/account" element={<SuspenseWrapper><Account /></SuspenseWrapper>} />
           <Route path="/portfolio" element={<Navigate to="/positions" replace />} />
           <Route path="/not-found" element={<NotFoundPage />} />
           <Route path="/" element={<Navigate to="/dashboard" replace />} />

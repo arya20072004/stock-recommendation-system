@@ -28,8 +28,8 @@ def store(tmp_path, monkeypatch):
     monkeypatch.setattr(review, "load_price_history", _fake_history)
     monkeypatch.setattr(api, "latest_calls", lambda: {})
     db = tmp_path / "positions.db"
-    monkeypatch.setattr(api, "PositionStore", lambda: PositionStore(db))
-    return PositionStore(db)
+    monkeypatch.setattr(api, "PositionStore", lambda user_id: PositionStore(db, user_id))
+    return PositionStore(db, user_id=1)
 
 
 @pytest.fixture()
