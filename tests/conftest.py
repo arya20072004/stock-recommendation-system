@@ -37,6 +37,7 @@ os.environ["SHORTLIST_DB"] = os.path.join(_user_data.name, "shortlist.db")
 os.environ["POSITIONS_DB"] = os.path.join(_user_data.name, "positions.db")
 TEST_USER = {"id": 1, "username": "tester", "name": "Tester"}
 os.environ["GROQ_API_KEY"] = ""  # no test may call the real language model either
+os.environ["TELEGRAM_BOT_TOKEN"] = ""  # or message anyone
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if PROJECT_ROOT not in sys.path:

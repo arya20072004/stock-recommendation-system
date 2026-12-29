@@ -129,6 +129,16 @@ python scripts/shortlist.py run --preview   # show it, with the reason each othe
 ```
 Endpoints: `GET /api/shortlist` (`?date=`), `GET`/`PUT /api/sizing`.
 
+**Telegram alerts** (`src/alerts/`, setup, limits and privacy in `docs/alerts/telegram-alerts.md`): a message when a stock
+someone owns needs a look, and a summary every Friday. Needs `TELEGRAM_BOT_TOKEN` in `.env`; off for each account until
+its owner connects Telegram on the Account page.
+```powershell
+python scripts/alerts.py run                  # send what is new (step 7 of the 21:30 task)
+python scripts/alerts.py preview              # print every account's message without sending
+python scripts/alerts.py preview --weekly     # the Friday summary
+```
+Endpoints: `GET`/`DELETE /api/alerts`, `POST /api/alerts/link`, `POST /api/alerts/check`.
+
 ## Web app
 Run `python app.py` (Flask, port 5000) and `npm run dev` in `frontend/` (Vite proxies `/api` to Flask).
 
@@ -257,7 +267,7 @@ python scripts/run_call_buffer_replay.py                         # call rules (v
 ## Scheduled tasks (Windows Task Scheduler)
 | Task | When | What |
 |---|---|---|
-| StockRecs Shadow Tracking | Weekdays 21:30 | `scripts/run_shadow_task.cmd`: `daily.py` → `calls.py run` → `run_shadow.py` → `market.py nightly` → `flags.py run` → `shortlist.py run`, logging to `logs/shadow/` |
+| StockRecs Shadow Tracking | Weekdays 21:30 | `scripts/run_shadow_task.cmd`: `daily.py` → `calls.py run` → `run_shadow.py` → `market.py nightly` → `flags.py run` → `shortlist.py run` → `alerts.py run`, logging to `logs/shadow/` |
 | StockRecs Daytime News | Weekdays every 30 min, 08:00–17:30 | `scripts/run_news_task.cmd` → `market.py intraday`, logging to `logs/news/` |
 | StockRecs Forward Review R1–R4 | 26 Feb, 21 May, 20 Aug, 26 Nov 2027 at 09:00 | `scripts/run_forward_review_task.cmd <id>` (see "Forward review") |
 

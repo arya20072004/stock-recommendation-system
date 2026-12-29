@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button } from '../components/common/Button'
 import { Card } from '../components/common/Card'
+import { AlertsCard } from '../components/account/AlertsCard'
 import { PageHeader } from '../components/layout/PageHeader'
 import { useChangePassword, useLogout, useMe } from '../hooks/useAuth'
 
@@ -27,6 +28,8 @@ export function Account() {
     <div>
       <PageHeader title="Account" description={`Signed in as ${me.name} (${me.username}). Your positions and watchlist are visible only to this account on the site.`}
         actions={<Button variant="secondary" onClick={() => logout.mutate()} disabled={logout.isPending}>Log out</Button>} />
+      <div className="account-cards">
+      <AlertsCard />
       <Card className="account-card">
         <h2>Change password</h2>
         <form className="account-form" onSubmit={submit}>
@@ -40,6 +43,7 @@ export function Account() {
           <Button type="submit" disabled={change.isPending}>{change.isPending ? 'Saving…' : 'Change password'}</Button>
         </form>
       </Card>
+      </div>
     </div>
   )
 }

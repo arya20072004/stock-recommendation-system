@@ -47,6 +47,8 @@ from src.shortlist.api import bp as shortlist_bp  # noqa: E402
 app.register_blueprint(shortlist_bp)
 from src.sizing.api import bp as sizing_bp  # noqa: E402
 app.register_blueprint(sizing_bp)
+from src.alerts.api import bp as alerts_bp  # noqa: E402
+app.register_blueprint(alerts_bp)
 # Every route needs a login (src/accounts/api.py); accounts are made with scripts/users.py.
 from src.accounts.api import protect  # noqa: E402
 protect(app)
