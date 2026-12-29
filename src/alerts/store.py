@@ -19,6 +19,7 @@ from pathlib import Path
 from src.accounts.store import DEFAULT_DB_PATH
 
 CODE_MINUTES = 15
+CODE_LETTERS, CODE_LENGTH = "abcdefghjkmnpqrstuvwxyz23456789", 10   # typed on a phone, so no 0/o or 1/i/l
 
 
 def _stamp(when: datetime | None = None) -> str:
@@ -26,7 +27,7 @@ def _stamp(when: datetime | None = None) -> str:
 
 
 def _digest(code: str) -> str:
-    return hashlib.sha256(code.encode()).hexdigest()
+    return hashlib.sha256(code.lower().encode()).hexdigest()   # phones like to start with a capital
 
 
 class AlertStore:
@@ -52,7 +53,7 @@ class AlertStore:
 
     def new_code(self, user_id: int) -> str:
         """A fresh code; any earlier one for this account stops working."""
-        code = secrets.token_urlsafe(24)
+        code = "".join(secrets.choice(CODE_LETTERS) for _ in range(CODE_LENGTH))
         with self._connect() as conn:
             conn.execute("DELETE FROM telegram_codes WHERE user_id = ? OR expires_at < ?", (user_id, _stamp()))
             conn.execute("INSERT INTO telegram_codes VALUES (?, ?, ?)", (

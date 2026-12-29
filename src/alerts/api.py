@@ -41,7 +41,7 @@ def status():
 def link():
     name = Telegram().bot_name()
     code = AlertStore().new_code(current_user()["id"])
-    return jsonify({"data": {"bot": name, "url": f"https://t.me/{name}?start={code}", "command": f"/start {code}",
+    return jsonify({"data": {"bot": name, "url": f"https://t.me/{name}?start={code}", "code": code,
                              "minutes": CODE_MINUTES}})
 
 

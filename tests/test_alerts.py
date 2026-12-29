@@ -101,14 +101,16 @@ def test_start_and_stop_messages(world, bot):
     store = AlertStore()
     mine, ravis = store.new_code(1), store.new_code(2)
     bot.write(-5, f"/start {mine}", kind="group")   # a group would show everyone the holdings
-    bot.write(11, "hello")
+    bot.write(11, "/start")                         # pressed Start without the link: say what to do
+    bot.write(11, "hello there")
     bot.write(11, "/start wrong")
     bot.write(11, f"/start {mine}")
-    bot.write(22, f"/start {ravis}")                # read in the same go, so nobody's Start is lost
+    bot.write(22, ravis.upper())                    # the code alone, as a phone might write it; read in the same go, so nobody's Start is lost
     runner.read_messages(bot, store)
     assert (store.get(1)["chat_id"], store.get(2)["chat_id"]) == (11, 22)
-    assert [chat for chat, _ in bot.sent] == [11, 11, 22]
-    assert "expired" in bot.sent[0][1] and "on for Tester" in bot.sent[1][1]
+    assert [chat for chat, _ in bot.sent] == [11, 11, 11, 11, 22]
+    assert bot.sent[0][1] == bot.sent[1][1] == runner.NO_CODE
+    assert "expired" in bot.sent[2][1] and "on for Tester" in bot.sent[3][1]
     bot.inbox.clear()
     bot.write(11, "/stop")
     runner.read_messages(bot, store)
@@ -271,9 +273,9 @@ def test_api(world, bot, monkeypatch):
     monkeypatch.setattr(alerts_api, "Telegram", lambda: bot)
     reply = client.post("/api/alerts/link")
     link = reply.get_json()["data"]
-    assert link["url"] == f"https://t.me/test_bot?start={link['command'].split()[1]}" and reply.headers["Cache-Control"] == "no-store"
+    assert link["url"] == f"https://t.me/test_bot?start={link['code']}" and reply.headers["Cache-Control"] == "no-store"
     assert client.post("/api/alerts/check").get_json()["data"]["connected"] is False
-    bot.write(11, link["command"])
+    bot.write(11, link["code"])
     assert client.post("/api/alerts/check").get_json()["data"]["connected"] is True
     assert AlertStore().get(1)["chat_id"] == 11
     assert client.delete("/api/alerts").get_json()["data"]["connected"] is False

@@ -1,6 +1,6 @@
 """
 src.alerts.run
-Reads what people sent the bot (/start CODE, /stop), and sends the nightly alerts and the weekly summary.
+Reads what people sent the bot (/start CODE, the code alone, /stop), and sends the nightly alerts and the weekly summary.
 """
 
 from __future__ import annotations
@@ -22,6 +22,8 @@ IST = timezone(timedelta(hours=5, minutes=30))
 WEEKLY_GRACE_DAYS = 3   # a Friday the PC was off is made up on the next run, until Monday
 WELCOME = ("StockIntel alerts are on for {name}. You get a message when a stock you own needs a look, and a summary "
            "every Friday. To turn them off, send /stop here or use the Account page.")
+NO_CODE = ("To turn on alerts, open the Account page in StockIntel, press Connect Telegram, and send me the code it shows. "
+           "Pressing Start alone is not enough.")
 _reading = threading.Lock()   # Telegram allows one reader at a time
 
 
@@ -42,14 +44,17 @@ def _handle(message: dict, bot: Telegram, store: AlertStore) -> None:
     chat, words = message.get("chat") or {}, str(message.get("text") or "").split()
     if chat.get("type") != "private" or not words:   # never a group: others would see the holdings
         return
-    if words[0] == "/stop":
+    command = words[0].lower()
+    if command == "/stop":
         store.unlink_chat(chat["id"])
         bot.send(chat["id"], "StockIntel alerts are off.")
-    elif words[0] == "/start" and len(words) == 2:
-        user_id = store.link(words[1], chat["id"])
+    elif len(words) == (2 if command == "/start" else 1):   # "/start CODE", or the code alone
+        user_id = store.link(words[-1], chat["id"])
         name = next((u["name"] for u in AccountStore().users() if u["id"] == user_id), None)
         bot.send(chat["id"], WELCOME.format(name=name) if name else
-                 "That link has expired. Open the Account page in StockIntel and connect again.")
+                 "That code is wrong or has expired. Open the Account page in StockIntel and get a new one.")
+    else:
+        bot.send(chat["id"], NO_CODE)
 
 
 def _week(today: date) -> str | None:
