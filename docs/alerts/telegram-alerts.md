@@ -6,7 +6,8 @@ Off for everyone until they connect their own Telegram on the Account page. Code
 
 1. In Telegram, message **@BotFather**, send `/newbot` and follow the steps.
 2. Put the token in `.env` as `TELEGRAM_BOT_TOKEN=...`. Never share or commit it: it controls the bot.
-3. Each person opens **Account > Telegram alerts > Connect Telegram** and presses Start in Telegram.
+3. Each person opens **Account > Telegram alerts > Connect Telegram** and sends the code to the bot from
+   Telegram on any device.
 
 ## What is sent
 
@@ -32,5 +33,6 @@ they are facts to read, not a signal to sell.
   quantities and rupee totals.
 - Only the chat id is stored, in `accounts.db`. Turning alerts off, sending `/stop` or blocking the bot removes it. `/stop`
   is read at the next nightly run, before anything is sent.
-- The connect link works once, for 15 minutes. Groups are ignored.
+- The connect code works once, for 15 minutes. It can be sent from any device, alone or as `/start CODE`; the link sends it
+  for you but needs the Telegram app on that device. Start without a code gets a reply saying what to do. Groups are ignored.
 - The nightly log has counts only. `python scripts/alerts.py preview` prints every account's message on the screen.

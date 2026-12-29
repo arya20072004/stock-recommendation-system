@@ -23,19 +23,16 @@ export function AlertsCard() {
       ) : link.data ? (
         <>
           <ol className="account-steps">
-            <li>Open the bot and press <strong>Start</strong>. The link works once, for {link.data.minutes} minutes.</li>
-            <li>Come back here and press <strong>I pressed Start</strong>.</li>
+            <li>In Telegram, on your phone or any device, search for <strong>@{link.data.bot}</strong> and open it. Press <strong>Start</strong> if you see it.</li>
+            <li>Send it this code: <code className="account-code">{link.data.code}</code></li>
+            <li>Come back here and press <strong>I sent the code</strong>.</li>
           </ol>
           <div className="account-actions">
-            <Button as="a" href={link.data.url} target="_blank" rel="noreferrer">Open Telegram</Button>
-            <Button variant="secondary" onClick={() => check.mutate()} disabled={check.isPending}>{check.isPending ? 'Checking…' : 'I pressed Start'}</Button>
+            <Button onClick={() => check.mutate()} disabled={check.isPending}>{check.isPending ? 'Checking…' : 'I sent the code'}</Button>
+            <Button as="a" variant="secondary" href={link.data.url} target="_blank" rel="noreferrer">Open the Telegram app here</Button>
           </div>
-          <details className="account-note">
-            <summary>Telegram is on another device?</summary>
-            <p>Send this message to @{link.data.bot}, and don't share it: whoever sends it gets your alerts.</p>
-            <code>{link.data.command}</code>
-          </details>
-          {check.isSuccess && <p role="status" className="account-text">Not connected yet. Press Start in Telegram, then try again. If the link has expired, <button type="button" className="account-link" onClick={connect}>get a new one</button>.</p>}
+          <p className="account-note">The code works once, for {link.data.minutes} minutes. Don't share it: whoever sends it gets your alerts. If this device has the Telegram app, the second button opens the bot and sends the code when you press Start.</p>
+          {check.isSuccess && <p role="status" className="account-text">Not connected yet. Send the code to the bot, then try again. If the code has expired, <button type="button" className="account-link" onClick={connect}>get a new one</button>.</p>}
         </>
       ) : (
         <>
