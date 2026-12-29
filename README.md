@@ -149,7 +149,11 @@ python scripts/flag_test.py score             # results, once every answer is in
 ```
 
 ## Web app
-Run `python app.py` (Flask, port 5000) and `npm run dev` in `frontend/` (Vite proxies `/api` to Flask).
+**For the team:** `python scripts/serve.py` runs the built web app and the API on `http://127.0.0.1:8080` (add `--build` after
+changing `frontend/`). It listens on this PC only; teammates get in through Tailscale, see `docs/deploy/team-server.md`.
+
+**For development:** `python app.py` (Flask, port 5000) and `npm run dev` in `frontend/` (Vite proxies `/api` to Flask). This is
+a debug server: never share it.
 
 **Login:** every page and endpoint needs an account. There is no sign-up; whoever runs the PC creates accounts and types
 the password (`src/accounts/`, stored as a scrypt hash in `data/user/accounts.db`; `ACCOUNTS_DB` overrides it).
@@ -160,8 +164,7 @@ python scripts/users.py disable asha               # block an account, keep its 
 ```
 Sessions last 30 days. Five wrong passwords in 15 minutes block that username until the window passes. Endpoints
 (`src/accounts/api.py`): `POST /api/auth/login`, `/logout`, `/password`, `GET /api/auth/me`, and `GET`/`POST
-/api/watchlist`, `DELETE /api/watchlist/<ticker>`. `app.py` still runs Flask's debug server, for this PC only: use a
-proper server with HTTPS before others connect.
+/api/watchlist`, `DELETE /api/watchlist/<ticker>`.
 
 - **Dashboard** (`/dashboard`): opens with "X of your Y stocks need attention" if you hold any, otherwise with the
   shortlist. Then the index strip and Nifty 500 breadth, what changed since the previous call sheet, sector board,
