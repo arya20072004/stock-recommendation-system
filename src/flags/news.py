@@ -224,14 +224,18 @@ def summarise(articles: list[dict], reviewed: dict) -> dict:
 
 
 def review_news(stocks: list[dict], store, client=None, collection=None, now: datetime | None = None,
-                time_limit: float = 2400, clock=time.monotonic) -> dict:
+                time_limit: float = 2400, clock=time.monotonic, since: str | None = None,
+                max_requests: int | None = None) -> dict:
     """
     stocks: [{symbol, name}] in order of priority. Sends only articles not reviewed before, saves each answer as it
-    arrives, and stops at the daily budget. Never raises for the provider: whatever is left stays unreviewed.
+    arrives, and stops at the daily budget. `since` (ISO time) leaves out older articles and `max_requests` caps this run;
+    both are for the evaluation reader. Never raises for the provider: whatever is left stays unreviewed.
     -> {"news": {symbol: summarise()}, "requests": n, "tokens": n, "stopped": reason or None, "errors": n}
     """
     now = now or datetime.now(timezone.utc).replace(tzinfo=None)
     articles, newest = load_articles([s["symbol"] for s in stocks], now, collection)
+    if since:
+        articles = {s: [a for a in found if a["published_at"] >= since] for s, found in articles.items()}
     out = {"news": {}, "requests": 0, "tokens": 0, "dropped": 0, "errors": 0, "stopped": None}
     if newest is None or now - newest > timedelta(days=STALE_FEED_DAYS):
         out["stopped"] = "the news feed is out of date"
@@ -250,6 +254,9 @@ def review_news(stocks: list[dict], store, client=None, collection=None, now: da
             batch = todo[i:i + BATCH]
             if used["requests"] >= DAILY_REQUESTS or used["tokens"] >= DAILY_TOKENS:
                 out["stopped"] = "daily budget used"
+                break
+            if max_requests is not None and out["requests"] + out["errors"] >= max_requests:
+                out["stopped"] = "request limit for this run"
                 break
             if clock() - start > time_limit:
                 out["stopped"] = "time limit"

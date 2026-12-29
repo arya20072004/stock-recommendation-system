@@ -139,6 +139,15 @@ python scripts/alerts.py preview --weekly     # the Friday summary
 ```
 Endpoints: `GET`/`DELETE /api/alerts`, `POST /api/alerts/link`, `POST /api/alerts/check`.
 
+**Blind test of the news review** (`src/evaluation/`, plan in `docs/evaluation/flag-test-protocol.md`): two readers label
+articles published 30 Dec 2026 to 26 Jan 2027 without seeing the AI's answers, and the AI is compared with them and with a
+keyword search. There are no results yet.
+```powershell
+python scripts/flag_test.py status            # how far the test is
+python scripts/flag_test.py draw              # after 26 Jan: draw the articles and make the readers' pages
+python scripts/flag_test.py score             # results, once every answer is in
+```
+
 ## Web app
 Run `python app.py` (Flask, port 5000) and `npm run dev` in `frontend/` (Vite proxies `/api` to Flask).
 
@@ -267,7 +276,7 @@ python scripts/run_call_buffer_replay.py                         # call rules (v
 ## Scheduled tasks (Windows Task Scheduler)
 | Task | When | What |
 |---|---|---|
-| StockRecs Shadow Tracking | Weekdays 21:30 | `scripts/run_shadow_task.cmd`: `daily.py` → `calls.py run` → `run_shadow.py` → `market.py nightly` → `flags.py run` → `shortlist.py run` → `alerts.py run`, logging to `logs/shadow/` |
+| StockRecs Shadow Tracking | Weekdays 21:30 | `scripts/run_shadow_task.cmd`: `daily.py` → `calls.py run` → `run_shadow.py` → `market.py nightly` → `flags.py run` → `shortlist.py run` → `alerts.py run` → `flag_test.py read`, logging to `logs/shadow/` |
 | StockRecs Daytime News | Weekdays every 30 min, 08:00–17:30 | `scripts/run_news_task.cmd` → `market.py intraday`, logging to `logs/news/` |
 | StockRecs Forward Review R1–R4 | 26 Feb, 21 May, 20 Aug, 26 Nov 2027 at 09:00 | `scripts/run_forward_review_task.cmd <id>` (see "Forward review") |
 
