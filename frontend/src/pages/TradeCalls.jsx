@@ -16,6 +16,8 @@ import { CallChanges } from '../components/calls/CallChanges'
 import { OpenCalls } from '../components/calls/OpenCalls'
 import { CallBadge, CallSince, ReasonList } from '../components/calls/CallParts'
 import { FlagBadge, RedFlagCard } from '../components/calls/RedFlags'
+import { Shortlist } from '../components/calls/Shortlist'
+import { SizeCard } from '../components/calls/SizeCard'
 import { StockTable } from '../components/market/StockTable'
 import { STOCK_COLUMNS } from '../components/market/stockColumns'
 import { Pct } from '../components/market/Pct'
@@ -107,6 +109,8 @@ export function TradeCalls() {
         flags: flagSheet.data?.meta?.call_date === c.call_date ? flagSheet.data.data[c.symbol] : undefined }
     })
   }, [sheet, snapshot.data, holdings, flagSheet.data])
+
+  const bySymbol = useMemo(() => new Map(rows.map(r => [r.symbol, r])), [rows])
 
   const filtered = useMemo(() => {
     let out = rows
@@ -202,6 +206,8 @@ export function TradeCalls() {
         </p>
       )}
 
+      {callFilter === 'BUY' && <Shortlist date={meta.call_date} rows={bySymbol} onSelect={select} />}
+
       <CallChanges changes={changes.data} onSelect={(symbol, call) => { setParam('call', call === 'BUY' ? null : call); setSelected(symbol) }} />
 
       {filtered.length === 0 ? (
@@ -228,6 +234,7 @@ export function TradeCalls() {
                 <h2 className="section-label">{active.symbol} · {active.name || active.sector}</h2>
               </div>
               <InvestorCallCard call={active} spec={spec} />
+              <SizeCard call={active} />
               <RedFlagCard symbol={active.symbol} date={active.call_date} />
               <div className="calls-detail__actions">
                 <Button as={Link} variant="secondary" to={`/stocks/${encodeURIComponent(active.symbol)}`}>

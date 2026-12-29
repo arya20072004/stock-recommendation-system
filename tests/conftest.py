@@ -33,6 +33,7 @@ os.environ["MONGO_URI"] = "mongodb://tests.invalid:27017/?serverSelectionTimeout
 pymongo.MongoClient = mongomock.MongoClient
 _user_data = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
 os.environ["ACCOUNTS_DB"] = os.path.join(_user_data.name, "accounts.db")
+os.environ["SHORTLIST_DB"] = os.path.join(_user_data.name, "shortlist.db")
 os.environ["POSITIONS_DB"] = os.path.join(_user_data.name, "positions.db")
 TEST_USER = {"id": 1, "username": "tester", "name": "Tester"}
 os.environ["GROQ_API_KEY"] = ""  # no test may call the real language model either

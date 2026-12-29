@@ -6,6 +6,7 @@ SQLite store for the team's accounts, their login sessions and their watchlists.
     sessions        one row per signed-in browser; only a SHA-256 of the cookie's token is kept
     login_attempts  recent failed logins, to slow down password guessing
     watchlist       one row per (user, ticker)
+    sizing          capital and risk per trade, for users who entered them
 
 The database lives in data/user/accounts.db (ACCOUNTS_DB overrides it). There is no sign-up: accounts are made
 with scripts/users.py.
@@ -83,6 +84,8 @@ class AccountStore:
                 CREATE TABLE IF NOT EXISTS watchlist (
                     user_id INTEGER NOT NULL, ticker TEXT NOT NULL, added_at TEXT NOT NULL,
                     PRIMARY KEY (user_id, ticker));
+                CREATE TABLE IF NOT EXISTS sizing (
+                    user_id INTEGER PRIMARY KEY, capital REAL NOT NULL, risk_pct REAL NOT NULL, updated_at TEXT NOT NULL);
             """)
 
     def _connect(self):
@@ -193,3 +196,18 @@ class AccountStore:
         with self._connect() as conn:
             conn.execute("DELETE FROM watchlist WHERE user_id = ? AND ticker = ?", (user_id, ticker))
         return self.watchlist(user_id)
+
+    # ------------------------------------------------------------ sizing settings
+
+    def sizing(self, user_id: int) -> dict | None:
+        with self._connect() as conn:
+            row = conn.execute("SELECT capital, risk_pct FROM sizing WHERE user_id = ?", (user_id,)).fetchone()
+        return dict(row) if row else None
+
+    def set_sizing(self, user_id: int, settings: tuple[float, float] | None) -> None:
+        """Save (capital, risk %), or remove them with None."""
+        with self._connect() as conn:
+            if settings is None:
+                conn.execute("DELETE FROM sizing WHERE user_id = ?", (user_id,))
+            else:
+                conn.execute("INSERT OR REPLACE INTO sizing VALUES (?, ?, ?, ?)", (user_id, *settings, _stamp(_now())))

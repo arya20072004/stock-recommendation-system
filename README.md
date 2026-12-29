@@ -120,6 +120,15 @@ python scripts/flags.py stock TCS         # every check for one stock
 ```
 Endpoints (`src/flags/api.py`): `GET /api/flags`, `GET /api/flags/<symbol>` (both accept `?date=`).
 
+**Shortlist and sizing** (`src/shortlist/`, `src/sizing/`, rules and limits in `docs/shortlist/shortlist-and-sizing.md`):
+up to five BUYs with no red flags, one per sector, recorded each night before the market opens. The selection has no
+measured results yet. Each BUY also shows how many shares fit the user's capital and risk per trade.
+```powershell
+python scripts/shortlist.py run             # record the latest sheet's list (step 6 of the 21:30 task)
+python scripts/shortlist.py run --preview   # show it, with the reason each other BUY was left out
+```
+Endpoints: `GET /api/shortlist` (`?date=`), `GET`/`PUT /api/sizing`.
+
 ## Web app
 Run `python app.py` (Flask, port 5000) and `npm run dev` in `frontend/` (Vite proxies `/api` to Flask).
 
@@ -247,7 +256,7 @@ python scripts/run_call_buffer_replay.py                         # call rules (v
 ## Scheduled tasks (Windows Task Scheduler)
 | Task | When | What |
 |---|---|---|
-| StockRecs Shadow Tracking | Weekdays 21:30 | `scripts/run_shadow_task.cmd`: `daily.py` → `calls.py run` → `run_shadow.py` → `market.py nightly` → `flags.py run`, logging to `logs/shadow/` |
+| StockRecs Shadow Tracking | Weekdays 21:30 | `scripts/run_shadow_task.cmd`: `daily.py` → `calls.py run` → `run_shadow.py` → `market.py nightly` → `flags.py run` → `shortlist.py run`, logging to `logs/shadow/` |
 | StockRecs Daytime News | Weekdays every 30 min, 08:00–17:30 | `scripts/run_news_task.cmd` → `market.py intraday`, logging to `logs/news/` |
 | StockRecs Forward Review R1–R4 | 26 Feb, 21 May, 20 Aug, 26 Nov 2027 at 09:00 | `scripts/run_forward_review_task.cmd <id>` (see "Forward review") |
 
