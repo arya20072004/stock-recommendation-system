@@ -280,6 +280,7 @@ python scripts/run_call_buffer_replay.py                         # call rules (v
 | Task | When | What |
 |---|---|---|
 | StockRecs Shadow Tracking | Weekdays 21:30 | `scripts/run_shadow_task.cmd`: `daily.py` → `calls.py run` → `run_shadow.py` → `market.py nightly` → `flags.py run` → `shortlist.py run` → `alerts.py run` → `flag_test.py read`, logging to `logs/shadow/` |
+| StockRecs Web Server | At sign-in | `scripts/serve.py` on port 8080, set up by `scripts/server_task.ps1`, logging to `logs/server/` |
 | StockRecs Daytime News | Weekdays every 30 min, 08:00–17:30 | `scripts/run_news_task.cmd` → `market.py intraday`, logging to `logs/news/` |
 | StockRecs Forward Review R1–R4 | 26 Feb, 21 May, 20 Aug, 26 Nov 2027 at 09:00 | `scripts/run_forward_review_task.cmd <id>` (see "Forward review") |
 

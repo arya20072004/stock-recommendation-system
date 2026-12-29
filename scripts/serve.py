@@ -3,6 +3,7 @@ Run StockIntel for the team: the built web app and the API on one address (docs/
 
     python scripts/serve.py              # http://127.0.0.1:8080, on this PC only
     python scripts/serve.py --build      # rebuild the web app first (after changing anything in frontend/)
+    python scripts/serve.py --log FILE   # write to a file instead of the window (used by the autostart task)
 
 It listens on this PC only. Teammates reach it through Tailscale, which adds HTTPS. Stop it with Ctrl+C.
 `python app.py` with `npm run dev` is still the way to work on the code; it must never be shared.
@@ -24,8 +25,12 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--build", action="store_true", help="rebuild the web app first")
+    parser.add_argument("--log", help="write messages to this file, replacing the previous run's")
     args = parser.parse_args(argv)
     os.chdir(PROJECT_ROOT)
+    if args.log:   # the autostart task has no window, so without this every message and error would be lost
+        os.makedirs(os.path.dirname(os.path.abspath(args.log)), exist_ok=True)
+        sys.stdout = sys.stderr = open(args.log, "w", encoding="utf-8", buffering=1)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     if args.build:
         npm = "npm.cmd" if os.name == "nt" else "npm"

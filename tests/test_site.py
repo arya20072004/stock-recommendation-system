@@ -94,3 +94,12 @@ def test_the_server_listens_on_this_pc_only(monkeypatch):
     assert seen["host"] == "127.0.0.1" and seen["port"] == 8080
     monkeypatch.setattr("src.web.site.build_problem", lambda: "missing")
     assert serve.main([]) == 1
+
+
+def test_messages_go_to_the_log_file(monkeypatch, tmp_path):
+    monkeypatch.setattr("src.web.site.build_problem", lambda: "missing")
+    for name in ("stdout", "stderr"):
+        monkeypatch.setattr(serve.sys, name, getattr(serve.sys, name))   # put back afterwards
+    assert serve.main(["--log", str(tmp_path / "logs" / "server.log")]) == 1
+    serve.sys.stdout.close()
+    assert "has not been built" in (tmp_path / "logs" / "server.log").read_text()
